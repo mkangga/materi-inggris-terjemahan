@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EngMastery 10: Interactive English Learning (SPA - Bilingual)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        h1, h2, h3, .font-poppins {
+            font-family: 'Poppins', sans-serif;
+        }
+        .hero-gradient {
+            background: linear-gradient(135deg, #5E72E4 0%, #825EE4 100%);
+        }
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.15);
+        }
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+            cursor: pointer; 
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2.5px;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #5E72E4;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 70%;
+        }
+        .nav-link.active {
+            color: #5E72E4;
+            font-weight: 600;
+        }
+        .modal {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-content {
+            animation: slideInUp 0.3s ease-out;
+        }
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, padding 0.5s ease-in-out;
+            padding: 0 1rem;
+        }
+        .accordion-content.open {
+            padding: 1rem;
+        }
+        .btn-primary {
+            @apply bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:shadow-lg transition duration-300 ease-in-out transform hover:-translate-y-0.5 text-base;
+        }
+        .btn-secondary {
+            @apply bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:shadow-lg transition duration-300 ease-in-out transform hover:-translate-y-0.5 text-base;
+        }
+        .section-subtitle {
+            @apply text-lg text-slate-600 mb-10 max-w-2xl mx-auto;
+        }
+        .page-section { 
+            display: none; 
+        }
+        .page-section.active { 
+            display: block;
+        }
+        .content-section { 
+            background-color: white;
+            padding: 2rem 2.5rem;
+            border-radius: 0.75rem; 
+            box-shadow: 0 6px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 8px -2px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2.5rem; 
+        }
+        .btn-view-example {
+            @apply mt-3 bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-semibold py-2 px-4 rounded-md shadow hover:shadow-md transition duration-200 ease-in-out inline-flex items-center;
+        }
+        .btn-view-example-narrative { 
+             @apply mt-3 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold py-2 px-4 rounded-md shadow hover:shadow-md transition duration-200 ease-in-out inline-flex items-center;
+        }
+        .learning-objective-item { @apply flex items-start mb-2 text-slate-600; }
+        .learning-objective-item i.text-indigo-500 { @apply text-indigo-500 mr-3 mt-1 text-lg; }
+        .learning-objective-item i.text-emerald-500 { @apply text-emerald-500 mr-3 mt-1 text-lg; }
+        .key-takeaway-item { @apply flex items-start mb-2 text-slate-600; }
+        .key-takeaway-item i.text-green-500 { @apply text-green-500 mr-3 mt-1 text-lg; } 
+        .key-takeaway-item i.text-blue-500 { @apply text-blue-500 mr-3 mt-1 text-lg; } 
+
+        .pro-tip { @apply bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-md my-3 text-yellow-700 text-sm; }
+        .pro-tip strong { @apply font-semibold text-yellow-800; }
+        .pro-tip-sky { @apply bg-sky-50 border-l-4 border-sky-400 p-4 rounded-md my-3 text-sky-700 text-sm; }
+        .pro-tip-sky strong { @apply font-semibold text-sky-800; }
+        
+        .vocabulary-item { @apply mb-1; }
+        .vocabulary-item strong.text-indigo-600 { @apply text-indigo-600; }
+        .vocabulary-item strong.text-emerald-600 { @apply text-emerald-600; }
+
+        .english-example { @apply block bg-slate-100 p-3 rounded-md my-2 border border-slate-200 text-sm; }
+        .english-example em.text-indigo-600 { @apply text-indigo-600 font-semibold; }
+        .english-example em.text-emerald-600 { @apply text-emerald-600 font-semibold; }
+        
+        .quiz-option {
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+        }
+        .quiz-option:hover:not([disabled]) {
+            transform: translateY(-2px);
+        }
+        .quiz-option.analytical-hover:hover:not([disabled]) {
+            background-color: #eef2ff; 
+            border-color: #818cf8; 
+        }
+         .quiz-option.narrative-hover:hover:not([disabled]) {
+            background-color: #f0fdf4; 
+            border-color: #4ade80; 
+        }
+        .table-container { max-height: 380px; overflow-y: auto; }
+        .type-card {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            border: 1px solid #a7f3d0; 
+        }
+        .type-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 20px -5px rgba(16,185,129,0.2); 
+        }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #f0f2f5; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #a5b4fc; border-radius: 10px; border: 2px solid #f0f2f5; }
+        ::-webkit-scrollbar-thumb:hover { background: #818cf8; }
+
+        .bilingual-text p { margin-bottom: 0.5rem; }
+        .bilingual-text .lang-en { display: block; font-weight: 500; color: #334155; /* slate-700 */ }
+        .bilingual-text .lang-id { display: block; font-size: 0.9em; color: #64748b; /* slate-500 */ font-style: italic; margin-bottom: 0.75rem;}
+        .bilingual-list-item .lang-en { display: block; }
+        .bilingual-list-item .lang-id { display: block; font-size: 0.9em; color: #64748b; font-style: italic; margin-left: 0.5rem;}
+        .bilingual-heading .lang-en { font-weight: 600; }
+        .bilingual-heading .lang-id { font-size: 0.8em; color: #475569; /* slate-600 */ font-style: italic; display: block; margin-top: -0.25rem;}
+
+        .quiz-option .lang-en { display: block; }
+        .quiz-option .lang-id { display: block; font-size: 0.85em; color: #475569; font-style: italic; }
+        
+        .modal-body-bilingual .lang-en { display: block; margin-bottom: 0.25rem;}
+        .modal-body-bilingual .lang-id { display: block; font-size: 0.9em; color: #64748b; font-style: italic; margin-bottom: 0.75rem;}
+        .modal-body-bilingual p.font-semibold { margin-top: 0.5rem; }
+        .modal-body-bilingual hr { margin: 0.75rem 0; }
+
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-700 antialiased">
+
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0">
+                    <a href="#" data-page="home" class="nav-trigger text-3xl font-bold text-indigo-600 flex items-center font-poppins">
+                        <i class="fas fa-graduation-cap mr-2"></i>
+                        <span>EngMastery 10</span>
+                    </a>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-6">
+                        <a class="nav-link nav-trigger" data-page="home">Home / Beranda</a>
+                        <a class="nav-link nav-trigger" data-page="analytical">Analytical Exposition</a>
+                        <a class="nav-link nav-trigger" data-page="narrative">Narrative Text</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-slate-500 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 p-2 rounded-md">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="md:hidden hidden bg-white shadow-lg rounded-b-md">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a class="block nav-link nav-trigger text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 px-3 py-3 rounded-md text-base font-medium" data-page="home">Home / Beranda</a>
+                <a class="block nav-link nav-trigger text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 px-3 py-3 rounded-md text-base font-medium" data-page="analytical">Analytical Exposition</a>
+                <a class="block nav-link nav-trigger text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 px-3 py-3 rounded-md text-base font-medium" data-page="narrative">Narrative Text</a>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content-area" class="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <section id="page-home" class="page-section">
+            <header class="hero-gradient text-white py-20 md:py-28 rounded-xl shadow-2xl mb-16">
+                <div class="container mx-auto text-center px-4">
+                    <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight font-poppins">
+                        <span class="block">Master 10th Grade English!</span>
+                        <span class="block text-2xl sm:text-3xl md:text-4xl font-normal mt-2">Kuasai Bahasa Inggris Kelas 10!</span>
+                    </h1>
+                    <div class="bilingual-text">
+                        <p class="text-lg sm:text-xl text-indigo-100 mb-10 max-w-3xl mx-auto">
+                            <span class="lang-en">Welcome to EngMastery 10! An interactive learning platform designed to help you understand English materials easily and enjoyably.</span>
+                            <span class="lang-id">Selamat datang di EngMastery 10! Platform belajar interaktif yang dirancang untuk membantumu memahami materi Bahasa Inggris dengan mudah dan menyenangkan.</span>
+                        </p>
+                    </div>
+                    <div class="space-y-4 sm:space-y-0 sm:flex sm:justify-center sm:space-x-6">
+                        <button class="btn-primary inline-flex items-center justify-center w-full sm:w-auto nav-trigger" data-page="analytical">
+                            <i class="fas fa-comments mr-2"></i>
+                            <span>Start Learning Analytical Exposition <br class="sm:hidden"><span class="text-xs italic">(Mulai Belajar Analytical Exposition)</span></span>
+                        </button>
+                        <button class="btn-secondary inline-flex items-center justify-center w-full sm:w-auto nav-trigger" data-page="narrative">
+                            <i class="fas fa-book-sparkles mr-2"></i>
+                            <span>Explore Narrative Text <br class="sm:hidden"><span class="text-xs italic">(Jelajahi Narrative Text)</span></span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <section class="py-12">
+                <div class="bilingual-heading text-center">
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2 font-poppins lang-en">Why Learn These Texts?</h2>
+                    <span class="lang-id section-subtitle !mb-4">Mengapa Mempelajari Teks Ini?</span>
+                </div>
+                <p class="section-subtitle text-center bilingual-text">
+                    <span class="lang-en">Understanding different text types is crucial for improving your overall English proficiency.</span>
+                    <span class="lang-id">Memahami berbagai jenis teks penting untuk meningkatkan kemampuan berbahasa Inggrismu secara menyeluruh.</span>
+                </p>
+                <div class="grid md:grid-cols-2 gap-8 mt-10">
+                    <div class="bg-white p-8 rounded-xl shadow-lg border-l-4 border-indigo-500">
+                        <div class="flex items-center mb-4">
+                            <div class="p-3 bg-indigo-100 rounded-full mr-4">
+                                <i class="fas fa-brain text-2xl text-indigo-600"></i>
+                            </div>
+                            <h3 class="text-2xl font-semibold text-indigo-700 font-poppins">Analytical Exposition</h3>
+                        </div>
+                        <div class="bilingual-text">
+                            <p>
+                                <span class="lang-en">This text type trains critical thinking and the ability to present arguments logically and persuasively. Essential for discussions, debates, and essay writing.</span>
+                                <span class="lang-id">Teks ini melatih kemampuan berpikir kritis dan menyampaikan argumen secara logis dan persuasif. Penting untuk diskusi, debat, dan penulisan esai.</span>
+                            </p>
+                        </div>
+                        <ul class="list-disc list-inside text-slate-600 space-y-1 text-sm mt-3">
+                            <li class="bilingual-list-item"><span class="lang-en">Enhances analytical skills.</span><span class="lang-id">Meningkatkan kemampuan analisis.</span></li>
+                            <li class="bilingual-list-item"><span class="lang-en">Strengthens argumentation abilities.</span><span class="lang-id">Memperkuat skill argumentasi.</span></li>
+                            <li class="bilingual-list-item"><span class="lang-en">Useful in academic writing.</span><span class="lang-id">Berguna dalam penulisan akademis.</span></li>
+                        </ul>
+                    </div>
+                     <div class="bg-white p-8 rounded-xl shadow-lg border-l-4 border-emerald-500">
+                        <div class="flex items-center mb-4">
+                            <div class="p-3 bg-emerald-100 rounded-full mr-4">
+                                <i class="fas fa-feather-alt text-2xl text-emerald-600"></i>
+                            </div>
+                            <h3 class="text-2xl font-semibold text-emerald-700 font-poppins">Narrative Text</h3>
+                        </div>
+                        <div class="bilingual-text">
+                            <p>
+                               <span class="lang-en">Narrative texts enrich imagination, cultural understanding, and the ability to comprehend plots and moral messages. Excellent for vocabulary expansion.</span>
+                               <span class="lang-id">Teks naratif memperkaya imajinasi, pemahaman budaya, dan kemampuan memahami alur cerita serta pesan moral. Sangat baik untuk memperluas kosakata.</span>
+                            </p>
+                        </div>
+                         <ul class="list-disc list-inside text-slate-600 space-y-1 text-sm mt-3">
+                            <li class="bilingual-list-item"><span class="lang-en">Develops creativity.</span><span class="lang-id">Mengembangkan kreativitas.</span></li>
+                            <li class="bilingual-list-item"><span class="lang-en">Enriches vocabulary and reading comprehension.</span><span class="lang-id">Memperkaya kosakata dan pemahaman bacaan.</span></li>
+                            <li class="bilingual-list-item"><span class="lang-en">Learn about values and cultures.</span><span class="lang-id">Belajar tentang nilai dan budaya.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="py-16 bg-slate-200 rounded-xl mt-12">
+                <div class="bilingual-heading text-center">
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2 font-poppins lang-en">Our Featured Materials</h2>
+                    <span class="lang-id section-subtitle !mb-4">Materi Unggulan Kami</span>
+                </div>
+                 <p class="section-subtitle text-center bilingual-text">
+                    <span class="lang-en">Choose a topic you want to learn more about.</span>
+                    <span class="lang-id">Pilih topik yang ingin kamu pelajari lebih dalam.</span>
+                </p>
+                <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                    <a class="card bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 block group nav-trigger" data-page="analytical">
+                        <div class="flex items-center mb-4">
+                            <div class="p-3 bg-indigo-100 rounded-full mr-4">
+                                <i class="fas fa-lightbulb text-3xl text-indigo-600"></i>
+                            </div>
+                            <h3 class="text-2xl font-semibold text-indigo-700 font-poppins">Analytical Exposition</h3>
+                        </div>
+                        <div class="bilingual-text">
+                            <p class="mb-6">
+                                <span class="lang-en">Learn how to present strong and convincing arguments. Understand the structure, language features, and techniques for writing effective analytical exposition texts.</span>
+                                <span class="lang-id">Pelajari cara menyajikan argumen yang kuat dan meyakinkan. Pahami struktur, fitur bahasa, dan teknik untuk menulis teks eksposisi analitis yang efektif.</span>
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center text-indigo-600 font-semibold group-hover:text-indigo-700">
+                            Learn Now / Pelajari Sekarang <i class="fas fa-arrow-right ml-2 transform group-hover:translate-x-1 transition-transform"></i>
+                        </span>
+                    </a>
+                    <a class="card bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 block group nav-trigger" data-page="narrative">
+                        <div class="flex items-center mb-4">
+                            <div class="p-3 bg-emerald-100 rounded-full mr-4">
+                                <i class="fas fa-wand-magic-sparkles text-3xl text-emerald-600"></i>
+                            </div>
+                            <h3 class="text-2xl font-semibold text-emerald-700 font-poppins">Narrative Text</h3>
+                        </div>
+                        <div class="bilingual-text">
+                            <p class="mb-6">
+                                <span class="lang-en">Enter the captivating world of stories! Recognize different types of narrative texts, their structure, linguistic elements, and how to analyze their moral messages.</span>
+                                <span class="lang-id">Masuki dunia cerita yang memukau! Kenali berbagai jenis teks naratif, struktur, unsur kebahasaan, dan cara menganalisis pesan moral di dalamnya.</span>
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center text-emerald-600 font-semibold group-hover:text-emerald-700">
+                            Explore Stories / Jelajahi Cerita <i class="fas fa-arrow-right ml-2 transform group-hover:translate-x-1 transition-transform"></i>
+                        </span>
+                    </a>
+                </div>
+            </section>
+        </section>
+
+        <section id="page-analytical" class="page-section">
+            <header class="mb-12 text-center">
+                <h1 class="text-4xl md:text-5xl font-bold text-indigo-700 mb-2 font-poppins">Analytical Exposition Text</h1>
+                <span class="text-xl text-slate-500 font-poppins italic block">Teks Eksposisi Analitis</span>
+                <p class="text-lg text-slate-600 max-w-3xl mx-auto mt-4 bilingual-text">
+                    <span class="lang-en">Let's learn how to construct convincing and well-structured arguments to influence readers or listeners.</span>
+                    <span class="lang-id">Mari pelajari cara menyusun argumen yang meyakinkan dan terstruktur untuk memengaruhi pembaca atau pendengar.</span>
+                </p>
+            </header>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-indigo-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-clipboard-check mr-3 text-indigo-500"></i>Learning Objectives</h2>
+                    <span class="lang-id">Tujuan Pembelajaran</span>
+                </div>
+                <div class="bilingual-text mt-3">
+                    <p>
+                        <span class="lang-en">After studying this section, you are expected to be able to:</span>
+                        <span class="lang-id">Setelah mempelajari bagian ini, kamu diharapkan mampu untuk:</span>
+                    </p>
+                </div>
+                <ul class="space-y-2 mt-2">
+                    <li class="learning-objective-item bilingual-list-item"><i class="fas fa-check-circle text-indigo-500"></i><div><span class="lang-en">Understand the definition and social purpose of an Analytical Exposition text.</span><span class="lang-id">Memahami definisi dan tujuan sosial dari teks Analytical Exposition.</span></div></li>
+                    <li class="learning-objective-item bilingual-list-item"><i class="fas fa-check-circle text-indigo-500"></i><div><span class="lang-en">Identify the generic structure of an Analytical Exposition text.</span><span class="lang-id">Mengidentifikasi struktur umum (generic structure) teks Analytical Exposition.</span></div></li>
+                    <li class="learning-objective-item bilingual-list-item"><i class="fas fa-check-circle text-indigo-500"></i><div><span class="lang-en">Recognize and use common language features in Analytical Exposition.</span><span class="lang-id">Mengenali dan menggunakan fitur kebahasaan (language features) yang umum dalam Analytical Exposition.</span></div></li>
+                    <li class="learning-objective-item bilingual-list-item"><i class="fas fa-check-circle text-indigo-500"></i><div><span class="lang-en">Analyze examples of Analytical Exposition texts.</span><span class="lang-id">Menganalisis contoh teks Analytical Exposition.</span></div></li>
+                    <li class="learning-objective-item bilingual-list-item"><i class="fas fa-check-circle text-indigo-500"></i><div><span class="lang-en">Compose a simple Analytical Exposition text.</span><span class="lang-id">Menyusun teks Analytical Exposition sederhana.</span></div></li>
+                </ul>
+            </section>
+    
+            <section class="content-section">
+                 <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-indigo-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-info-circle mr-3 text-indigo-500"></i>What is Analytical Exposition?</h2>
+                    <span class="lang-id">Apa itu Teks Eksposisi Analitis?</span>
+                </div>
+                <div class="space-y-3 text-slate-600 mt-3 bilingual-text">
+                    <p>
+                        <strong class="font-semibold text-slate-700 lang-en">Definition:</strong><em class="lang-id text-sm">(Definisi):</em><br>
+                        <span class="lang-en">An Analytical Exposition is a type of text that presents an argument or a perspective on an issue. It is designed to persuade the reader or audience to accept or agree with the writer's viewpoint. Its main focus is on providing clear reasons and evidence to support the main argument.</span>
+                        <span class="lang-id">Analytical Exposition adalah jenis teks yang menyajikan suatu argumen atau pandangan (<em>perspective</em>) mengenai sebuah isu. Teks ini bertujuan untuk meyakinkan (<em>to persuade</em>) pembaca atau pendengar agar menerima atau setuju dengan sudut pandang penulis. Fokus utamanya adalah memberikan alasan (<em>reasons</em>) dan bukti (<em>evidence</em>) yang jelas untuk mendukung argumen utama.</span>
+                    </p>
+                    <p>
+                        <strong class="font-semibold text-slate-700 lang-en">Social Purpose:</strong><em class="lang-id text-sm">(Tujuan Sosial):</em><br>
+                        <span class="lang-en">The primary purpose of an Analytical Exposition is to persuade the audience that the writer's idea or perspective on an issue is important and needs to be considered. This text encourages the audience to think critically and consider arguments based on logical reasoning and evidence, rather than just emotional appeal.</span>
+                        <span class="lang-id">Tujuan utama dari Analytical Exposition adalah untuk meyakinkan audiens bahwa ide atau pandangan penulis mengenai suatu isu itu penting dan perlu dipertimbangkan. Teks ini mengajak audiens untuk berpikir kritis dan mempertimbangkan argumen berdasarkan penalaran logis dan bukti, bukan hanya daya tarik emosional.</span>
+                    </p>
+                </div>
+                 <div class="pro-tip bilingual-text">
+                    <p>
+                        <i class="fas fa-lightbulb mr-2"></i><strong class="lang-en">Learning Tip:</strong><em class="lang-id text-sm">(Tips Belajar):</em><br>
+                        <span class="lang-en">When reading an Analytical Exposition, try to identify the writer's main argument and what evidence they use to support it.</span>
+                        <span class="lang-id">Saat membaca Analytical Exposition, coba identifikasi argumen utama penulis dan bukti apa saja yang ia gunakan untuk mendukungnya.</span>
+                    </p>
+                </div>
+            </section>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-indigo-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-sitemap mr-3 text-indigo-500"></i>Generic Structure</h2>
+                    <span class="lang-id">Struktur Umum</span>
+                </div>
+                <div class="bilingual-text mt-3">
+                    <p>
+                        <span class="lang-en">An Analytical Exposition typically follows this structure to make its arguments clear and coherent:</span>
+                        <span class="lang-id">Analytical Exposition biasanya mengikuti struktur berikut agar argumennya jelas dan koheren:</span>
+                    </p>
+                </div>
+                <div class="space-y-5 mt-4">
+                    <div class="p-5 border border-slate-200 rounded-lg bg-slate-50 shadow-sm">
+                        <h3 class="text-xl font-semibold text-slate-700 mb-2 flex items-center font-poppins"><span class="bg-indigo-500 text-white rounded-full h-8 w-8 flex items-center justify-center mr-3 text-sm">1</span>Thesis</h3>
+                        <div class="bilingual-text">
+                            <p>
+                                <span class="lang-en">This is the introductory part of the text where the writer introduces the issue and states their main argument or viewpoint (writer's position). The thesis statement should be clear and direct.</span>
+                                <span class="lang-id">Ini adalah bagian pendahuluan teks di mana penulis memperkenalkan isu dan menyatakan argumen utama atau sudut pandangnya (<em>writer's position</em>). Pernyataan tesis harus jelas dan langsung ke pokok permasalahan.</span>
+                            </p>
+                        </div>
+                        <span class="english-example">Example (Contoh): <em>The use of smartphones among teenagers has more negative impacts than positive ones.</em></span>
+                        <button onclick="openModal('infoModal', 'Complete Example: Thesis / Contoh Lengkap: Tesis', document.getElementById('modal-thesis-analytical').innerHTML)" class="btn-view-example">View Detailed Example / Lihat Detail Contoh <i class="fas fa-external-link-alt ml-2"></i></button>
+                    </div>
+                    <div class="p-5 border border-slate-200 rounded-lg bg-slate-50 shadow-sm">
+                        <h3 class="text-xl font-semibold text-slate-700 mb-2 flex items-center font-poppins"><span class="bg-indigo-500 text-white rounded-full h-8 w-8 flex items-center justify-center mr-3 text-sm">2</span>Arguments</h3>
+                         <div class="bilingual-text">
+                            <p>
+                                <span class="lang-en">In this section, the writer presents a series of arguments to support their thesis. Each argument should start with a main point, followed by elaboration or explanation, and supporting evidence if available. It usually consists of several argument paragraphs.</span>
+                                <span class="lang-id">Pada bagian ini, penulis menyajikan serangkaian argumen untuk mendukung tesisnya. Setiap argumen harus dimulai dengan poin utama (<em>main point</em>), diikuti dengan elaborasi atau penjelasan (<em>elaboration</em>) dan bukti pendukung (<em>evidence</em>) jika ada. Biasanya terdiri dari beberapa paragraf argumen.</span>
+                            </p>
+                        </div>
+                        <span class="english-example">Example Argument Point (Contoh Poin Argumen): <em>Firstly, excessive smartphone use can lead to decreased academic focus.</em></span>
+                         <button onclick="openModal('infoModal', 'Complete Example: Arguments / Contoh Lengkap: Argumen', document.getElementById('modal-arguments-analytical').innerHTML)" class="btn-view-example">View Detailed Example / Lihat Detail Contoh <i class="fas fa-external-link-alt ml-2"></i></button>
+                    </div>
+                    <div class="p-5 border border-slate-200 rounded-lg bg-slate-50 shadow-sm">
+                        <h3 class="text-xl font-semibold text-slate-700 mb-2 flex items-center font-poppins"><span class="bg-indigo-500 text-white rounded-full h-8 w-8 flex items-center justify-center mr-3 text-sm">3</span>Reiteration / Conclusion</h3>
+                        <div class="bilingual-text">
+                            <p>
+                                <span class="lang-en">This is the concluding part of the text. The writer restates their thesis or main argument in different words (restatement of thesis), often summarizing the main points of the arguments presented and providing a strong final statement.</span>
+                                <span class="lang-id">Ini adalah bagian kesimpulan teks. Penulis menyatakan kembali tesis atau argumen utamanya dengan kata-kata yang berbeda (<em>restatement of thesis</em>), seringkali merangkum poin-poin argumen yang telah disampaikan dan memberikan pernyataan akhir yang kuat.</span>
+                            </p>
+                        </div>
+                        <span class="english-example">Example (Contoh): <em>In conclusion, while smartphones offer some conveniences, their detrimental effects on teenagers clearly indicate a need for controlled usage.</em></span>
+                        <button onclick="openModal('infoModal', 'Complete Example: Reiteration / Contoh Lengkap: Penegasan Ulang', document.getElementById('modal-reiteration-analytical').innerHTML)" class="btn-view-example">View Detailed Example / Lihat Detail Contoh <i class="fas fa-external-link-alt ml-2"></i></button>
+                    </div>
+                </div>
+            </section>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-indigo-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-language mr-3 text-indigo-500"></i>Language Features</h2>
+                    <span class="lang-id">Fitur Kebahasaan</span>
+                </div>
+                <div class="bilingual-text mt-3">
+                    <p>
+                        <span class="lang-en">Analytical Expositions use specific language features to strengthen their arguments:</span>
+                        <span class="lang-id">Analytical Exposition menggunakan fitur kebahasaan tertentu untuk memperkuat argumennya:</span>
+                    </p>
+                </div>
+                <ul class="space-y-4 mt-4">
+                    <li class="p-4 border border-slate-200 rounded-md bg-slate-50 shadow-sm bilingual-text">
+                        <strong class="font-semibold text-slate-700 block mb-1 lang-en">1. Use of Simple Present Tense:</strong><em class="lang-id text-sm">(Penggunaan Simple Present Tense):</em><br>
+                        <span class="lang-en">Generally uses this tense as it discusses facts, general opinions, or truths that are current.</span>
+                        <span class="lang-id">Umumnya menggunakan tenses ini karena membahas fakta, opini umum, atau kebenaran yang berlaku saat ini.</span>
+                        <span class="english-example">Example (Contoh): <em>Social media <strong>provides</strong> a platform for connection, but it also <strong>exposes</strong> users to cyberbullying.</em></span>
+                    </li>
+                    <li class="p-4 border border-slate-200 rounded-md bg-slate-50 shadow-sm bilingual-text">
+                        <strong class="font-semibold text-slate-700 block mb-1 lang-en">2. Modals:</strong><em class="lang-id text-sm">(Kata Kerja Modal):</em><br>
+                        <span class="lang-en">Such as <em>can, may, must, should, will</em>, to show degrees of certainty, ability, necessity, or possibility.</span>
+                        <span class="lang-id">Seperti <em>can, may, must, should, will</em>, untuk menunjukkan tingkat kepastian, kemampuan, keharusan, atau kemungkinan.</span>
+                        <span class="english-example">Example (Contoh): <em>Students <strong>should</strong> limit their screen time. We <strong>must</strong> address this issue.</em></span>
+                         <div class="pro-tip bilingual-text">
+                            <p>
+                                <i class="fas fa-lightbulb mr-2"></i><strong class="lang-en">Tip:</strong><em class="lang-id text-sm">(Tips):</em><br>
+                                <span class="lang-en">Use <em>must</em> or <em>should</em> for strong arguments and suggestions. Use <em>may</em> or <em>can</em> to state possibilities.</span>
+                                <span class="lang-id">Gunakan <em>must</em> atau <em>should</em> untuk argumen yang kuat dan saran. Gunakan <em>may</em> atau <em>can</em> untuk menyatakan kemungkinan.</span>
+                            </p>
+                        </div>
+                    </li>
+                    <li class="p-4 border border-slate-200 rounded-md bg-slate-50 shadow-sm bilingual-text">
+                        <strong class="font-semibold text-slate-700 block mb-1 lang-en">3. Connecting Words / Conjunctions:</strong><em class="lang-id text-sm">(Kata Penghubung):</em><br>
+                        <span class="lang-en">To link ideas between sentences or paragraphs and show logical relationships.</span>
+                        <span class="lang-id">Untuk menghubungkan ide antar kalimat atau paragraf dan menunjukkan hubungan logis.</span>
+                        <ul class="list-disc list-inside ml-4 mt-2 text-sm">
+                            <li class="bilingual-list-item">
+                                <div>
+                                    <span class="lang-en"><strong>Showing cause and effect:</strong> <em>because, therefore, so, consequently, as a result, due to.</em></span>
+                                    <span class="lang-id"><strong>Menunjukkan sebab-akibat:</strong> <em>because (karena), therefore (oleh karena itu), so (jadi), consequently (akibatnya), as a result (sebagai hasilnya), due to (disebabkan oleh).</em></span>
+                                </div>
+                                <span class="english-example">Example (Contoh): <em>Many students lack sleep <strong>because</strong> they use their phones late at night; <strong>therefore</strong>, their concentration in class is affected.</em></span>
+                            </li>
+                            <li class="bilingual-list-item">
+                                <div>
+                                    <span class="lang-en"><strong>Adding ideas:</strong> <em>furthermore, moreover, in addition, besides.</em></span>
+                                    <span class="lang-id"><strong>Menambahkan ide:</strong> <em>furthermore (lebih lanjut), moreover (selain itu), in addition (sebagai tambahan), besides (disamping itu).</em></span>
+                                </div>
+                                 <span class="english-example">Example (Contoh): <em>Regular exercise improves physical health; <strong>furthermore</strong>, it boosts mental well-being.</em></span>
+                            </li>
+                            <li class="bilingual-list-item">
+                                <div>
+                                    <span class="lang-en"><strong>Showing contrast:</strong> <em>however, on the other hand, nevertheless, although.</em></span>
+                                    <span class="lang-id"><strong>Menunjukkan kontras:</strong> <em>however (namun), on the other hand (di sisi lain), nevertheless (meskipun demikian), although (walaupun).</em></span>
+                                </div>
+                                <span class="english-example">Example (Contoh): <em>Technology offers many benefits; <strong>however</strong>, its overuse can be problematic.</em></span>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="p-4 border border-slate-200 rounded-md bg-slate-50 shadow-sm bilingual-text">
+                        <strong class="font-semibold text-slate-700 block mb-1 lang-en">4. Evaluative Language:</strong><em class="lang-id text-sm">(Bahasa Evaluatif):</em><br>
+                        <span class="lang-en">Words that show the writer's judgment or opinion about something (e.g., <em>important, significant, crucial, harmful, beneficial</em>).</span>
+                        <span class="lang-id">Kata-kata yang menunjukkan penilaian atau opini penulis terhadap suatu hal (misalnya, <em>important (penting), significant (berarti), crucial (genting), harmful (berbahaya), beneficial (bermanfaat)</em>).</span>
+                        <span class="english-example">Example (Contoh): <em>It is <strong>crucial</strong> to understand the <strong>harmful</strong> effects of pollution.</em></span>
+                    </li>
+                    <li class="p-4 border border-slate-200 rounded-md bg-slate-50 shadow-sm bilingual-text">
+                        <strong class="font-semibold text-slate-700 block mb-1 lang-en">5. Thinking Verbs:</strong><em class="lang-id text-sm">(Kata Kerja Mental):</em><br>
+                        <span class="lang-en">Verbs that express thoughts or feelings (e.g., <em>believe, think, feel, argue, consider</em>).</span>
+                        <span class="lang-id">Kata kerja yang mengekspresikan pikiran atau perasaan (misalnya, <em>believe (percaya), think (berpikir), feel (merasa), argue (berpendapat), consider (mempertimbangkan)</em>).</span>
+                        <span class="english-example">Example (Contoh): <em>I <strong>believe</strong> that recycling is important. Many people <strong>consider</strong> this a serious problem.</em></span>
+                    </li>
+                     <li class="p-4 border border-slate-200 rounded-md bg-slate-50 shadow-sm bilingual-text">
+                        <strong class="font-semibold text-slate-700 block mb-1 lang-en">6. Rhetorical Questions:</strong><em class="lang-id text-sm">(Pertanyaan Retoris):</em><br>
+                        <span class="lang-en">Questions asked not to be answered, but to make the reader think or to emphasize a point.</span>
+                        <span class="lang-id">Pertanyaan yang diajukan bukan untuk dijawab, melainkan untuk membuat pembaca berpikir atau menekankan suatu poin.</span>
+                        <span class="english-example">Example (Contoh): <em>How can we ignore the impact of climate change any longer?</em></span>
+                    </li>
+                </ul>
+            </section>
+    
+            <section class="content-section">
+                 <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-indigo-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-file-alt mr-3 text-indigo-500"></i>Example Text & Analysis</h2>
+                    <span class="lang-id">Contoh Teks & Analisisnya</span>
+                </div>
+                <h3 class="text-xl font-semibold text-slate-700 mb-3 font-poppins mt-3">Text Title: The Importance of Reading</h3>
+                <div class="bg-slate-100 p-6 rounded-lg prose max-w-none text-slate-700 leading-relaxed mb-6 shadow-inner">
+                    <p class="font-semibold text-indigo-700">[Thesis]</p>
+                    <p>Reading is an essential skill that plays a crucial role in a person's overall development. I believe that fostering a habit of reading from an early age is paramount for academic success and personal growth. This essay will explore several reasons why reading is so important.</p>
+                    
+                    <p class="font-semibold text-indigo-700 mt-4">[Argument 1]</p>
+                    <p>Firstly, reading significantly expands one's vocabulary and improves language skills. When we read, we encounter new words and sentence structures, which are then absorbed into our active vocabulary. This, in turn, enhances our ability to communicate effectively, both in writing and speaking. For example, children who read regularly often have a richer vocabulary compared to those who do not.</p>
+    
+                    <p class="font-semibold text-indigo-700 mt-4">[Argument 2]</p>
+                    <p>Secondly, reading broadens our knowledge and understanding of the world. Books, articles, and other reading materials are vast reservoirs of information on diverse subjects, from history and science to culture and arts. Through reading, we can learn about different perspectives, explore new ideas, and gain insights that we might not otherwise encounter in our daily lives. This exposure is vital for developing a well-rounded and informed individual.</p>
+    
+                    <p class="font-semibold text-indigo-700 mt-4">[Argument 3]</p>
+                    <p>Furthermore, reading stimulates critical thinking and analytical skills. As we engage with a text, we are often required to analyze information, make connections, evaluate arguments, and form our own opinions. This mental exercise strengthens our cognitive abilities and helps us become more discerning thinkers. Such skills are invaluable not only in academic pursuits but also in navigating complex real-world situations.</p>
+    
+                    <p class="font-semibold text-indigo-700 mt-4">[Reiteration]</p>
+                    <p>In conclusion, the importance of reading cannot be overstated. It enhances language proficiency, expands knowledge, and cultivates critical thinking. Therefore, it is crucial for individuals, educators, and parents to promote and encourage reading as a lifelong habit for a brighter and more informed future.</p>
+                </div>
+                
+                <h3 class="text-xl font-semibold text-slate-700 mt-6 mb-3 font-poppins">Text Analysis: <em class="text-sm text-slate-500">(Analisis Teks):</em></h3>
+                <ul class="list-none space-y-3 text-slate-600">
+                    <li class="bilingual-list-item">
+                        <div>
+                            <strong class="text-indigo-600 lang-en">Purpose of the Text:</strong><em class="lang-id text-sm">(Tujuan Teks):</em><br>
+                            <span class="lang-en">To convince readers about the importance of reading.</span>
+                            <span class="lang-id">Meyakinkan pembaca tentang pentingnya membaca.</span>
+                        </div>
+                    </li>
+                    <li class="bilingual-list-item">
+                        <div>
+                            <strong class="text-indigo-600 lang-en">Generic Structure:</strong><em class="lang-id text-sm">(Struktur Umum):</em>
+                        </div>
+                        <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
+                            <li class="bilingual-list-item">
+                                <div>
+                                    <span class="lang-en"><strong>Thesis:</strong> First paragraph, stating that reading is essential for academic success and personal growth. ("<em>Reading is an essential skill... I believe that fostering a habit of reading... is paramount...</em>")</span>
+                                    <span class="lang-id"><strong>Tesis:</strong> Paragraf pertama, menyatakan bahwa membaca sangat penting untuk kesuksesan akademis dan pertumbuhan pribadi.</span>
+                                </div>
+                            </li>
+                            <li class="bilingual-list-item">
+                                <div>
+                                    <span class="lang-en"><strong>Arguments:</strong> 
+                                        <br>- Argument 1 (Paragraph 2): Reading expands vocabulary and improves language skills. ("<em>Firstly, reading significantly expands one's vocabulary...</em>")
+                                        <br>- Argument 2 (Paragraph 3): Reading broadens knowledge and understanding of the world. ("<em>Secondly, reading broadens our knowledge...</em>")
+                                        <br>- Argument 3 (Paragraph 4): Reading stimulates critical thinking and analytical skills. ("<em>Furthermore, reading stimulates critical thinking...</em>")
+                                    </span>
+                                    <span class="lang-id"><strong>Argumen:</strong> 
+                                        <br>- Argumen 1 (Paragraf 2): Membaca memperluas kosakata dan meningkatkan kemampuan bahasa.
+                                        <br>- Argumen 2 (Paragraf 3): Membaca memperluas pengetahuan dan pemahaman tentang dunia.
+                                        <br>- Argumen 3 (Paragraf 4): Membaca menstimulasi berpikir kritis dan kemampuan analitis.
+                                    </span>
+                                </div>
+                            </li>
+                            <li class="bilingual-list-item">
+                                <div>
+                                    <span class="lang-en"><strong>Reiteration:</strong> Last paragraph, restating the importance of reading and encouraging it as a habit. ("<em>In conclusion, the importance of reading cannot be overstated...</em>")</span>
+                                    <span class="lang-id"><strong>Penegasan Ulang:</strong> Paragraf terakhir, menegaskan kembali pentingnya membaca dan mengajak untuk menjadikannya kebiasaan.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="bilingual-list-item">
+                        <div>
+                             <strong class="text-indigo-600 lang-en">Prominent Language Features:</strong><em class="lang-id text-sm">(Fitur Kebahasaan yang Menonjol):</em>
+                        </div>
+                        <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
+                            <li class="bilingual-list-item"><div><span class="lang-en"><strong>Simple Present Tense:</strong> <em>Reading <strong>is</strong> an essential skill... it <strong>enhances</strong> language proficiency...</em></span><span class="lang-id">Contoh: <em>Reading <strong>is</strong> an essential skill... it <strong>enhances</strong> language proficiency...</em></span></div></li>
+                            <li class="bilingual-list-item"><div><span class="lang-en"><strong>Modals:</strong> <em>we <strong>can</strong> learn...</em></span><span class="lang-id">Contoh: <em>we <strong>can</strong> learn...</em></span></div></li>
+                            <li class="bilingual-list-item"><div><span class="lang-en"><strong>Connecting Words:</strong> <em>Firstly, Secondly, Furthermore, Therefore, In conclusion.</em></span><span class="lang-id">Contoh: <em>Firstly, Secondly, Furthermore, Therefore, In conclusion.</em></span></div></li>
+                            <li class="bilingual-list-item"><div><span class="lang-en"><strong>Evaluative Language:</strong> <em>essential, crucial, paramount, important, invaluable, brighter, informed.</em></span><span class="lang-id">Contoh: <em>essential, crucial, paramount, important, invaluable, brighter, informed.</em></span></div></li>
+                            <li class="bilingual-list-item"><div><span class="lang-en"><strong>Thinking Verbs:</strong> <em>I believe, we encounter, we learn, analyze, evaluate, form opinions.</em></span><span class="lang-id">Contoh: <em>I believe, we encounter, we learn, analyze, evaluate, form opinions.</em></span></div></li>
+                        </ul>
+                    </li>
+                </ul>
+            </section>
+            
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-indigo-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-book-open mr-3 text-indigo-500"></i>Key Vocabulary from the Example Text</h2>
+                    <span class="lang-id">Kosakata Kunci dari Contoh Teks</span>
+                </div>
+                <div class="grid md:grid-cols-2 gap-x-6 gap-y-3 text-slate-600 mt-3">
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Essential (adj.):</strong><span class="lang-id">Sangat penting, mendasar.</span></div> <span class="lang-en"><em>Very important, fundamental.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Crucial (adj.):</strong><span class="lang-id">Sangat penting, menentukan.</span></div> <span class="lang-en"><em>Extremely important, decisive.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Paramount (adj.):</strong><span class="lang-id">Paling penting, utama.</span></div> <span class="lang-en"><em>Most important, supreme.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Foster (v.):</strong><span class="lang-id">Mendorong, memelihara, mengembangkan.</span></div> <span class="lang-en"><em>To encourage, promote, develop.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Expand (v.):</strong><span class="lang-id">Memperluas.</span></div> <span class="lang-en"><em>To make larger or more extensive.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Enhance (v.):</strong><span class="lang-id">Meningkatkan, memperkuat.</span></div> <span class="lang-en"><em>To improve, strengthen.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Encounter (v.):</strong><span class="lang-id">Menemui, menghadapi.</span></div> <span class="lang-en"><em>To meet, come across.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Reservoir (n.):</strong><span class="lang-id">Waduk, sumber besar.</span></div> <span class="lang-en"><em>A large supply or source of something.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Diverse (adj.):</strong><span class="lang-id">Beragam, bermacam-macam.</span></div> <span class="lang-en"><em>Varied, different.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Stimulate (v.):</strong><span class="lang-id">Merangsang, menstimulasi.</span></div> <span class="lang-en"><em>To encourage activity or growth.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Analytical (adj.):</strong><span class="lang-id">Bersifat analitis.</span></div> <span class="lang-en"><em>Relating to or using analysis or logical reasoning.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Cognitive (adj.):</strong><span class="lang-id">Berkaitan dengan proses berpikir/kognisi.</span></div> <span class="lang-en"><em>Relating to the mental processes of thinking and understanding.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Discerning (adj.):</strong><span class="lang-id">Mampu membedakan dengan baik, bijaksana.</span></div> <span class="lang-en"><em>Showing good judgment.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Invaluable (adj.):</strong><span class="lang-id">Tak ternilai harganya, sangat berharga.</span></div> <span class="lang-en"><em>Extremely useful; priceless.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Proficiency (n.):</strong><span class="lang-id">Kemahiran, kecakapan.</span></div> <span class="lang-en"><em>Skillfulness, expertise.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-indigo-600 lang-en">Cultivate (v.):</strong><span class="lang-id">Mengembangkan, membina.</span></div> <span class="lang-en"><em>To develop, nurture.</em></span></div>
+                </div>
+                 <div class="pro-tip mt-5 bilingual-text">
+                    <p>
+                        <i class="fas fa-lightbulb mr-2"></i><strong class="lang-en">Vocabulary Tip:</strong><em class="lang-id text-sm">(Tips Belajar Kosakata):</em><br>
+                        <span class="lang-en">Create your own sentences using these new words. This will help you remember their meaning and usage.</span>
+                        <span class="lang-id">Buat kalimat sendiri menggunakan kata-kata baru yang kamu pelajari. Ini akan membantumu mengingat artinya dan cara penggunaannya.</span>
+                    </p>
+                </div>
+            </section>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-indigo-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-comments-dollar mr-3 text-indigo-500"></i>Common Expressions in Analytical Exposition</h2>
+                    <span class="lang-id">Ekspresi Umum dalam Analytical Exposition</span>
+                </div>
+                <div class="bilingual-text mt-3">
+                    <p>
+                        <span class="lang-en">Here are some common phrases or expressions used when writing an Analytical Exposition:</span>
+                        <span class="lang-id">Berikut adalah beberapa frasa atau ekspresi yang sering digunakan dalam menyusun Analytical Exposition:</span>
+                    </p>
+                </div>
+                <div class="space-y-3 mt-4">
+                    <div class="border border-slate-200 rounded-md shadow-sm">
+                        <button class="accordion-button w-full text-left bg-indigo-50 hover:bg-indigo-100 p-4 rounded-t-md font-semibold text-indigo-700 flex justify-between items-center">
+                            <span class="bilingual-heading"><span class="lang-en"><i class="fas fa-flag-checkered mr-2"></i>Introducing the Thesis/Position</span><span class="lang-id">Memperkenalkan Tesis/Posisi</span></span>
+                            <span class="accordion-icon text-indigo-500 text-xl"><i class="fas fa-plus-circle"></i></span>
+                        </button>
+                        <div class="accordion-content bg-white border-t border-slate-200 rounded-b-md">
+                            <ul class="list-disc list-inside text-slate-600 space-y-1">
+                                <li class="bilingual-list-item"><div><span class="lang-en"><em>I believe that...</em></span><span class="lang-id">(Saya percaya bahwa...)</span></div></li>
+                                <li class="bilingual-list-item"><div><span class="lang-en"><em>In my opinion...</em></span><span class="lang-id">(Menurut pendapat saya...)</span></div></li>
+                                <li class="bilingual-list-item"><div><span class="lang-en"><em>It is argued that...</em></span><span class="lang-id">(Dapat diperdebatkan bahwa...)</span></div></li>
+                                <li class="bilingual-list-item"><div><span class="lang-en"><em>This essay will argue that...</em></span><span class="lang-id">(Esai ini akan berargumen bahwa...)</span></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                     <div class="border border-slate-200 rounded-md shadow-sm">
+                        <button class="accordion-button w-full text-left bg-indigo-50 hover:bg-indigo-100 p-4 rounded-t-md font-semibold text-indigo-700 flex justify-between items-center">
+                             <span class="bilingual-heading"><span class="lang-en"><i class="fas fa-list-ul mr-2"></i>Presenting Arguments / Supporting Points</span><span class="lang-id">Menyajikan Argumen / Poin Pendukung</span></span>
+                            <span class="accordion-icon text-indigo-500 text-xl"><i class="fas fa-plus-circle"></i></span>
+                        </button>
+                        <div class="accordion-content bg-white border-t border-slate-200 rounded-b-md">
+                            <ul class="list-disc list-inside text-slate-600 space-y-1">
+                                <li class="bilingual-list-item"><div><span class="lang-en"><em>Firstly, / Secondly, / Thirdly,</em></span><span class="lang-id">(Pertama, / Kedua, / Ketiga,)</span></div></li>
+                                <li class="bilingual-list-item"><div><span class="lang-en"><em>One important reason is...</em></span><span class="lang-id">(Satu alasan penting adalah...)</span></div></li>
+                                <li class="bilingual-list-item"><div><span class="lang-en"><em>Furthermore, / Moreover, / In addition,</em></span><span class="lang-id">(Lebih lanjut, / Selain itu, / Sebagai tambahan,)</span></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="border border-slate-200 rounded-md shadow-sm">
+                        <button class="accordion-button w-full text-left bg-indigo-50 hover:bg-indigo-100 p-4 rounded-t-md font-semibold text-indigo-700 flex justify-between items-center">
+                            <span class="bilingual-heading"><span class="lang-en"><i class="fas fa-balance-scale-right mr-2"></i>Acknowledging Other Viewpoints (Optional)</span><span class="lang-id">Mengakui Sudut Pandang Lain (Opsional)</span></span>
+                            <span class="accordion-icon text-indigo-500 text-xl"><i class="fas fa-plus-circle"></i></span>
+                        </button>
+                        <div class="accordion-content bg-white border-t border-slate-200 rounded-b-md">
+                           <ul class="list-disc list-inside text-slate-600 space-y-1">
+                                <li class="bilingual-list-item"><div><span class="lang-en"><em>While some may argue that...</em></span><span class="lang-id">(Meskipun beberapa orang mungkin berpendapat bahwa...)</span></div></li>
+                                <li class="bilingual-list-item"><div><span class="lang-en"><em>On the other hand...</em></span><span class="lang-id">(Di sisi lain...)</span></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="border border-slate-200 rounded-md shadow-sm">
+                        <button class="accordion-button w-full text-left bg-indigo-50 hover:bg-indigo-100 p-4 rounded-t-md font-semibold text-indigo-700 flex justify-between items-center">
+                            <span class="bilingual-heading"><span class="lang-en"><i class="fas fa-bullhorn mr-2"></i>Concluding / Reiteration</span><span class="lang-id">Menyimpulkan / Penegasan Ulang</span></span>
+                            <span class="accordion-icon text-indigo-500 text-xl"><i class="fas fa-plus-circle"></i></span>
+                        </button>
+                        <div class="accordion-content bg-white border-t border-slate-200 rounded-b-md">
+                            <ul class="list-disc list-inside text-slate-600 space-y-1">
+                                <li class="bilingual-list-item"><div><span class="lang-en"><em>In conclusion,</em></span><span class="lang-id">(Kesimpulannya,)</span></div></li>
+                                <li class="bilingual-list-item"><div><span class="lang-en"><em>To sum up,</em></span><span class="lang-id">(Singkatnya,)</span></div></li>
+                                <li class="bilingual-list-item"><div><span class="lang-en"><em>Therefore, it is clear that...</em></span><span class="lang-id">(Oleh karena itu, jelas bahwa...)</span></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-indigo-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-key mr-3 text-indigo-500"></i>Key Takeaways</h2>
+                    <span class="lang-id">Poin Penting untuk Diingat</span>
+                </div>
+                <ul class="space-y-2 mt-3">
+                    <li class="key-takeaway-item bilingual-list-item"><i class="fas fa-check-circle text-green-500"></i><div><span class="lang-en">Analytical Exposition aims to <strong>persuade</strong> the reader about a viewpoint.</span><span class="lang-id">Analytical Exposition bertujuan untuk <strong>meyakinkan</strong> pembaca tentang suatu sudut pandang.</span></div></li>
+                    <li class="key-takeaway-item bilingual-list-item"><i class="fas fa-check-circle text-green-500"></i><div><span class="lang-en">Its structure consists of <strong>Thesis, Arguments,</strong> and <strong>Reiteration</strong>.</span><span class="lang-id">Strukturnya terdiri dari <strong>Thesis, Arguments,</strong> dan <strong>Reiteration</strong>.</span></div></li>
+                    <li class="key-takeaway-item bilingual-list-item"><i class="fas fa-check-circle text-green-500"></i><div><span class="lang-en">Use <strong>Simple Present Tense</strong>, <strong>modals</strong>, and appropriate <strong>connecting words</strong>.</span><span class="lang-id">Gunakan <strong>Simple Present Tense</strong>, <strong>modals</strong>, dan <strong>kata penghubung</strong> yang tepat.</span></div></li>
+                    <li class="key-takeaway-item bilingual-list-item"><i class="fas fa-check-circle text-green-500"></i><div><span class="lang-en">Present <strong>logical</strong> arguments supported by <strong>elaboration</strong> or <strong>evidence</strong>.</span><span class="lang-id">Sajikan argumen yang <strong>logis</strong> dan didukung oleh <strong>penjelasan</strong> atau <strong>bukti</strong>.</span></div></li>
+                    <li class="key-takeaway-item bilingual-list-item"><i class="fas fa-check-circle text-green-500"></i><div><span class="lang-en">Maintain a <strong>formal</strong> and <strong>objective</strong> tone.</span><span class="lang-id">Jaga bahasa tetap <strong>formal</strong> dan <strong>objektif</strong>.</span></div></li>
+                </ul>
+            </section>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-indigo-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-question-circle mr-3 text-indigo-500"></i>Test Your Understanding!</h2>
+                    <span class="lang-id">Uji Pemahamanmu!</span>
+                </div>
+                <div id="quiz-analytical" class="quiz-container space-y-6 mt-5">
+                    <div class="p-6 border border-slate-200 rounded-lg bg-slate-50 shadow-md">
+                        <p class="font-semibold text-slate-700 mb-4 text-lg bilingual-text">
+                            <span class="lang-en">1. The part of an Analytical Exposition that introduces the issue and the writer's position is called...</span>
+                            <span class="lang-id">1. Bagian dari Analytical Exposition yang memperkenalkan isu dan posisi penulis adalah...</span>
+                        </p>
+                        <div class="space-y-3">
+                            <button onclick="checkAnswerAnalytical(this, false, 'analytical-quiz-feedback-1')" class="quiz-option analytical-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-150"><span class="lang-en">a) Arguments</span><span class="lang-id">a) Argumen</span></button>
+                            <button onclick="checkAnswerAnalytical(this, true, 'analytical-quiz-feedback-1')" class="quiz-option analytical-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-150"><span class="lang-en">b) Thesis</span><span class="lang-id">b) Tesis</span></button>
+                            <button onclick="checkAnswerAnalytical(this, false, 'analytical-quiz-feedback-1')" class="quiz-option analytical-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-150"><span class="lang-en">c) Reiteration</span><span class="lang-id">c) Penegasan Ulang</span></button>
+                            <button onclick="checkAnswerAnalytical(this, false, 'analytical-quiz-feedback-1')" class="quiz-option analytical-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-150"><span class="lang-en">d) Elaboration</span><span class="lang-id">d) Elaborasi</span></button>
+                        </div>
+                        <div id="analytical-quiz-feedback-1" class="mt-4 p-3 rounded-md text-sm font-medium"></div>
+                    </div>
+                    <div class="p-6 border border-slate-200 rounded-lg bg-slate-50 shadow-md">
+                        <p class="font-semibold text-slate-700 mb-4 text-lg bilingual-text">
+                            <span class="lang-en">2. Connecting words like <em>"furthermore", "moreover",</em> and <em>"in addition"</em> are used to...</span>
+                            <span class="lang-id">2. Kata penghubung seperti <em>"furthermore", "moreover",</em> dan <em>"in addition"</em> digunakan untuk...</span>
+                        </p>
+                        <div class="space-y-3">
+                            <button onclick="checkAnswerAnalytical(this, false, 'analytical-quiz-feedback-2')" class="quiz-option analytical-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-150"><span class="lang-en">a) Show contrast</span><span class="lang-id">a) Menunjukkan kontras</span></button>
+                            <button onclick="checkAnswerAnalytical(this, false, 'analytical-quiz-feedback-2')" class="quiz-option analytical-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-150"><span class="lang-en">b) Show cause and effect</span><span class="lang-id">b) Menunjukkan sebab-akibat</span></button>
+                            <button onclick="checkAnswerAnalytical(this, true, 'analytical-quiz-feedback-2')" class="quiz-option analytical-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-150"><span class="lang-en">c) Add ideas or arguments</span><span class="lang-id">c) Menambahkan ide atau argumen</span></button>
+                            <button onclick="checkAnswerAnalytical(this, false, 'analytical-quiz-feedback-2')" class="quiz-option analytical-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-150"><span class="lang-en">d) Conclude an argument</span><span class="lang-id">d) Menyimpulkan argumen</span></button>
+                        </div>
+                         <div id="analytical-quiz-feedback-2" class="mt-4 p-3 rounded-md text-sm font-medium"></div>
+                    </div>
+                     <div class="p-6 border border-slate-200 rounded-lg bg-slate-50 shadow-md">
+                        <p class="font-semibold text-slate-700 mb-4 text-lg bilingual-text">
+                            <span class="lang-en">3. Which of the following sentences best exemplifies <em>evaluative language</em>?</span>
+                            <span class="lang-id">3. Manakah dari kalimat berikut yang paling baik mencontohkan <em>bahasa evaluatif</em>?</span>
+                        </p>
+                        <div class="space-y-3">
+                            <button onclick="checkAnswerAnalytical(this, false, 'analytical-quiz-feedback-3')" class="quiz-option analytical-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-150"><span class="lang-en">a) <em>The research was conducted last year.</em></span><span class="lang-id">a) <em>Penelitian dilakukan tahun lalu.</em></span></button>
+                            <button onclick="checkAnswerAnalytical(this, true, 'analytical-quiz-feedback-3')" class="quiz-option analytical-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-150"><span class="lang-en">b) <em>This is a <strong>critically important</strong> issue for our community.</em></span><span class="lang-id">b) <em>Ini adalah isu yang <strong>sangat penting</strong> bagi komunitas kita.</em></span></button>
+                            <button onclick="checkAnswerAnalytical(this, false, 'analytical-quiz-feedback-3')" class="quiz-option analytical-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-150"><span class="lang-en">c) <em>Many people use social media daily.</em></span><span class="lang-id">c) <em>Banyak orang menggunakan media sosial setiap hari.</em></span></button>
+                            <button onclick="checkAnswerAnalytical(this, false, 'analytical-quiz-feedback-3')" class="quiz-option analytical-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-150"><span class="lang-en">d) <em>The government plans to build a new road.</em></span><span class="lang-id">d) <em>Pemerintah berencana membangun jalan baru.</em></span></button>
+                        </div>
+                         <div id="analytical-quiz-feedback-3" class="mt-4 p-3 rounded-md text-sm font-medium"></div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <section id="page-narrative" class="page-section">
+            <header class="mb-12 text-center">
+                <h1 class="text-4xl md:text-5xl font-bold text-emerald-700 mb-2 font-poppins">Narrative Text</h1>
+                <span class="text-xl text-slate-500 font-poppins italic block">Teks Naratif</span>
+                <p class="text-lg text-slate-600 max-w-3xl mx-auto mt-4 bilingual-text">
+                    <span class="lang-en">Let's dive into the world of stories, understand their structure, and recognize various types of exciting and meaningful narrative texts!</span>
+                    <span class="lang-id">Ayo selami dunia cerita, pahami strukturnya, dan kenali berbagai jenis teks naratif yang seru dan penuh makna!</span>
+                </p>
+            </header>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-emerald-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-clipboard-list mr-3 text-emerald-500"></i>Learning Objectives</h2>
+                    <span class="lang-id">Tujuan Pembelajaran</span>
+                </div>
+                <div class="bilingual-text mt-3">
+                    <p>
+                        <span class="lang-en">After studying this section, you are expected to be able to:</span>
+                        <span class="lang-id">Setelah mempelajari bagian ini, kamu diharapkan mampu untuk:</span>
+                    </p>
+                </div>
+                <ul class="space-y-2 mt-2">
+                    <li class="learning-objective-item bilingual-list-item"><i class="fas fa-check-circle text-emerald-500"></i><div><span class="lang-en">Understand the definition and social purpose of a Narrative text.</span><span class="lang-id">Memahami definisi dan tujuan sosial dari teks Narrative.</span></div></li>
+                    <li class="learning-objective-item bilingual-list-item"><i class="fas fa-check-circle text-emerald-500"></i><div><span class="lang-en">Identify the generic structure of a Narrative text.</span><span class="lang-id">Mengidentifikasi struktur umum (generic structure) teks Narrative.</span></div></li>
+                    <li class="learning-objective-item bilingual-list-item"><i class="fas fa-check-circle text-emerald-500"></i><div><span class="lang-en">Recognize and use common language features in Narrative Text, especially the use of Past Tense.</span><span class="lang-id">Mengenali dan menggunakan fitur kebahasaan (language features) yang umum dalam Narrative Text, terutama penggunaan Past Tense.</span></div></li>
+                    <li class="learning-objective-item bilingual-list-item"><i class="fas fa-check-circle text-emerald-500"></i><div><span class="lang-en">Distinguish various types of Narrative texts (e.g., fables, legends, fairy tales).</span><span class="lang-id">Membedakan berbagai jenis teks Narrative (misalnya, fabel, legenda, dongeng).</span></div></li>
+                    <li class="learning-objective-item bilingual-list-item"><i class="fas fa-check-circle text-emerald-500"></i><div><span class="lang-en">Analyze examples of Narrative texts and their moral messages.</span><span class="lang-id">Menganalisis contoh teks Narrative dan pesan moralnya.</span></div></li>
+                </ul>
+            </section>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-emerald-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-book-reader mr-3 text-emerald-500"></i>What is Narrative Text?</h2>
+                    <span class="lang-id">Apa itu Teks Naratif?</span>
+                </div>
+                <div class="space-y-3 text-slate-600 mt-3 bilingual-text">
+                    <p>
+                        <strong class="font-semibold text-slate-700 lang-en">Definition:</strong><em class="lang-id text-sm">(Definisi):</em><br>
+                        <span class="lang-en">A Narrative Text is a type of text that tells a story. It aims to entertain the reader by presenting a sequence of events, often involving characters, settings, and conflict. These events are usually arranged in a structured format and aim to convey a moral lesson through the plot.</span>
+                        <span class="lang-id">Narrative Text adalah jenis teks yang menceritakan sebuah kisah (<em>a story</em>). Teks ini bertujuan untuk menghibur (<em>to entertain</em>) pembaca dengan menyajikan serangkaian peristiwa (<em>a sequence of events</em>), yang seringkali melibatkan karakter (<em>characters</em>), latar (<em>settings</em>), dan konflik (<em>conflict</em>). Peristiwa-peristiwa ini biasanya disusun dalam format terstruktur dan bertujuan untuk menyampaikan pesan moral (<em>moral lesson</em>) melalui alur cerita.</span>
+                    </p>
+                    <div>
+                        <strong class="font-semibold text-slate-700 lang-en">Social Purpose:</strong><em class="lang-id text-sm">(Tujuan Sosial):</em><br>
+                        <ul class="list-disc list-inside ml-4 space-y-1 mt-1">
+                            <li class="bilingual-list-item"><div><span class="lang-en">To entertain the reader or listener with an interesting story.</span><span class="lang-id">Menghibur pembaca atau pendengar dengan cerita yang menarik.</span></div></li>
+                            <li class="bilingual-list-item"><div><span class="lang-en">To teach moral values or life lessons through the story.</span><span class="lang-id">Mengajarkan nilai-nilai moral atau pelajaran hidup melalui cerita.</span></div></li>
+                            <li class="bilingual-list-item"><div><span class="lang-en">To preserve cultural or traditional stories.</span><span class="lang-id">Melestarikan cerita-cerita budaya atau tradisional.</span></div></li>
+                            <li class="bilingual-list-item"><div><span class="lang-en">To develop the reader's imagination and creativity.</span><span class="lang-id">Mengembangkan imajinasi dan kreativitas pembaca.</span></div></li>
+                        </ul>
+                    </div>
+                </div>
+                 <div class="pro-tip-sky bilingual-text">
+                     <p>
+                        <i class="fas fa-lightbulb mr-2"></i><strong class="lang-en">Learning Tip:</strong><em class="lang-id text-sm">(Tips Belajar):</em><br>
+                        <span class="lang-en">When reading a Narrative Text, pay attention to who the characters are, where and when the story takes place, what problems arise, and how those problems are resolved. Don't forget to look for the moral lesson!</span>
+                        <span class="lang-id">Saat membaca Narrative Text, perhatikan siapa saja tokohnya, di mana dan kapan cerita terjadi, masalah apa yang muncul, dan bagaimana masalah itu diselesaikan. Jangan lupa cari pesan moralnya!</span>
+                    </p>
+                </div>
+            </section>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-emerald-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-project-diagram mr-3 text-emerald-500"></i>Generic Structure</h2>
+                    <span class="lang-id">Struktur Umum</span>
+                </div>
+                <div class="bilingual-text mt-3">
+                    <p>
+                        <span class="lang-en">A Narrative Text generally has three main parts:</span>
+                        <span class="lang-id">Narrative Text umumnya memiliki tiga bagian utama:</span>
+                    </p>
+                </div>
+                <div class="space-y-5 mt-4">
+                    <div class="p-5 border border-slate-200 rounded-lg bg-slate-50 shadow-sm">
+                        <h3 class="text-xl font-semibold text-slate-700 mb-2 flex items-center font-poppins"><span class="bg-emerald-500 text-white rounded-full h-8 w-8 flex items-center justify-center mr-3 text-sm">1</span>Orientation</h3>
+                        <div class="bilingual-text">
+                            <p>
+                                <span class="lang-en">The introductory part that introduces the characters in the story (who), the time setting (when), and the place setting (where) the story occurs. This section sets the stage for the story to unfold.</span>
+                                <span class="lang-id">Bagian pendahuluan yang memperkenalkan karakter-karakter dalam cerita (<em>who</em>), latar waktu (<em>when</em>), dan latar tempat (<em>where</em>) terjadinya cerita. Bagian ini menyiapkan panggung untuk cerita yang akan dérouler.</span>
+                            </p>
+                        </div>
+                        <span class="english-example">Example (Contoh): <em>Once upon a time, in a small village near a lush green forest, lived a kind old woman with her clever cat.</em></span>
+                    </div>
+                    <div class="p-5 border border-slate-200 rounded-lg bg-slate-50 shadow-sm">
+                        <h3 class="text-xl font-semibold text-slate-700 mb-2 flex items-center font-poppins"><span class="bg-emerald-500 text-white rounded-full h-8 w-8 flex items-center justify-center mr-3 text-sm">2</span>Complication</h3>
+                        <div class="bilingual-text">
+                            <p>
+                                <span class="lang-en">This part is the core of the story, where the main problem or conflict begins to arise and develop. The complication creates tension and makes the reader curious about what will happen next. There can be one or more complications.</span>
+                                <span class="lang-id">Bagian ini adalah inti dari cerita, di mana masalah atau konflik utama mulai muncul dan berkembang. Komplikasi menciptakan ketegangan dan membuat pembaca penasaran tentang apa yang akan terjadi selanjutnya. Bisa ada satu atau lebih komplikasi.</span>
+                            </p>
+                        </div>
+                        <span class="english-example">Example (Contoh): <em>One day, a fierce dragon appeared and began to terrorize the village, stealing their food and livestock.</em></span>
+                    </div>
+                    <div class="p-5 border border-slate-200 rounded-lg bg-slate-50 shadow-sm">
+                        <h3 class="text-xl font-semibold text-slate-700 mb-2 flex items-center font-poppins"><span class="bg-emerald-500 text-white rounded-full h-8 w-8 flex items-center justify-center mr-3 text-sm">3</span>Resolution</h3>
+                        <div class="bilingual-text">
+                            <p>
+                                <span class="lang-en">This part is the end of the story, where the conflict or problem that arose in the complication section is resolved. The resolution can be a happy ending or a sad ending.</span>
+                                <span class="lang-id">Bagian ini adalah akhir dari cerita, di mana konflik atau masalah yang muncul di bagian komplikasi diselesaikan. Resolusi bisa berupa akhir yang bahagia (<em>happy ending</em>) atau akhir yang menyedihkan (<em>sad ending</em>).</span>
+                            </p>
+                        </div>
+                        <span class="english-example">Example (Contoh): <em>The brave knight fought the dragon and, after a long battle, finally defeated it, bringing peace back to the village.</em></span>
+                    </div>
+                    <div class="p-4 border border-slate-200 rounded-lg bg-slate-50 shadow-sm bilingual-text">
+                         <h3 class="text-lg font-semibold text-slate-700 mb-1 font-poppins lang-en">Optional: Coda / Re-orientation</h3>
+                         <em class="lang-id text-sm">(Opsional: Koda / Re-orientasi)</em>
+                         <p class="text-sm mt-1">
+                            <span class="lang-en">Some narratives also have a Coda or Re-orientation, which is a concluding part containing the moral lesson, advice, or changes experienced by the main character. This part is not always present.</span>
+                            <span class="lang-id">Beberapa narasi juga memiliki Koda atau Re-orientation, yaitu bagian penutup yang berisi pelajaran moral, nasihat, atau perubahan yang dialami tokoh utama. Bagian ini tidak selalu ada.</span>
+                        </p>
+                         <span class="english-example text-xs">Example Coda (Contoh Koda): <em>And so, the villagers learned the importance of courage and working together.</em></span>
+                    </div>
+                </div>
+            </section>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-emerald-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-pen-nib mr-3 text-emerald-500"></i>Language Features</h2>
+                    <span class="lang-id">Fitur Kebahasaan</span>
+                </div>
+                <div class="bilingual-text mt-3">
+                    <p>
+                        <span class="lang-en">Narrative Texts have distinctive language features, including:</span>
+                        <span class="lang-id">Narrative Text memiliki ciri kebahasaan khas, antara lain:</span>
+                    </p>
+                </div>
+                <ul class="space-y-4 mt-4">
+                    <li class="p-4 border border-slate-200 rounded-md bg-slate-50 shadow-sm bilingual-text">
+                        <strong class="font-semibold text-slate-700 block mb-1 lang-en">1. Past Tense:</strong><em class="lang-id text-sm">(Waktu Lampau):</em><br>
+                        <span class="lang-en">Most dominant! Uses past tense verbs (Verb 2 or was/were + V-ing for Past Continuous) because it tells about events that have already happened.</span>
+                        <span class="lang-id">Paling dominan! Menggunakan kata kerja bentuk lampau (Verb 2 atau was/were + V-ing untuk Past Continuous) karena menceritakan kejadian yang sudah berlalu.</span>
+                        <span class="english-example">Example (Contoh): <em>The princess <strong>lived</strong> in a castle. The wolf <strong>chased</strong> Little Red Riding Hood. She <strong>was crying</strong>.</em></span>
+                    </li>
+                    <li class="p-4 border border-slate-200 rounded-md bg-slate-50 shadow-sm bilingual-text">
+                        <strong class="font-semibold text-slate-700 block mb-1 lang-en">2. Nouns & Pronouns:</strong><em class="lang-id text-sm">(Kata Benda & Kata Ganti):</em><br>
+                        <span class="lang-en">To refer to characters, places, or things in the story (e.g., <em>the king, she, the forest, it</em>).</span>
+                        <span class="lang-id">Untuk menyebutkan karakter, tempat, atau benda dalam cerita (misalnya, <em>the king, she, the forest, it</em>).</span>
+                    </li>
+                    <li class="p-4 border border-slate-200 rounded-md bg-slate-50 shadow-sm bilingual-text">
+                        <strong class="font-semibold text-slate-700 block mb-1 lang-en">3. Action Verbs:</strong><em class="lang-id text-sm">(Kata Kerja Tindakan):</em><br>
+                        <span class="lang-en">Verbs that show physical or mental actions performed by characters (e.g., <em>ran, shouted, thought, decided</em>).</span>
+                        <span class="lang-id">Kata kerja yang menunjukkan tindakan fisik atau mental yang dilakukan karakter (misalnya, <em>ran, shouted, thought, decided</em>).</span>
+                        <span class="english-example">Example (Contoh): <em>The hero <strong>fought</strong> bravely. The old man <strong>walked</strong> slowly.</em></span>
+                    </li>
+                    <li class="p-4 border border-slate-200 rounded-md bg-slate-50 shadow-sm bilingual-text">
+                        <strong class="font-semibold text-slate-700 block mb-1 lang-en">4. Adjectives & Adverbs:</strong><em class="lang-id text-sm">(Kata Sifat & Kata Keterangan):</em><br>
+                        <span class="lang-en">To provide more detailed and vivid descriptions of characters, settings, or the manner in which an action is performed.</span>
+                        <span class="lang-id">Untuk memberikan deskripsi yang lebih detail dan hidup tentang karakter, latar, atau cara suatu tindakan dilakukan.</span>
+                        <span class="english-example">Example (Contoh): <em>A <strong>beautiful</strong> princess. The dragon roared <strong>loudly</strong>. She ran <strong>quickly</strong>.</em></span>
+                    </li>
+                    <li class="p-4 border border-slate-200 rounded-md bg-slate-50 shadow-sm bilingual-text">
+                        <strong class="font-semibold text-slate-700 block mb-1 lang-en">5. Time Connectives / Conjunctions:</strong><em class="lang-id text-sm">(Kata Penghubung Waktu):</em><br>
+                        <span class="lang-en">To show the sequence of events (e.g., <em>once upon a time, one day, then, after that, finally, soon, when, suddenly</em>).</span>
+                        <span class="lang-id">Untuk menunjukkan urutan kejadian (misalnya, <em>once upon a time, one day, then, after that, finally, soon, when, suddenly</em>).</span>
+                        <span class="english-example">Example (Contoh): <em><strong>One day</strong>, she met a prince. <strong>Then</strong>, they fell in love.</em></span>
+                    </li>
+                    <li class="p-4 border border-slate-200 rounded-md bg-slate-50 shadow-sm bilingual-text">
+                        <strong class="font-semibold text-slate-700 block mb-1 lang-en">6. Direct Speech:</strong><em class="lang-id text-sm">(Kalimat Langsung):</em><br>
+                        <span class="lang-en">Often uses direct quotations to bring conversations between characters to life. Marked with quotation marks ("...").</span>
+                        <span class="lang-id">Sering menggunakan kutipan langsung untuk menghidupkan percakapan antar karakter. Ditandai dengan tanda kutip ("...").</span>
+                        <span class="english-example">Example (Contoh): <em>"Where are you going?" asked the wolf. Little Red Riding Hood replied, "I'm going to my grandmother's house."</em></span>
+                    </li>
+                </ul>
+            </section>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-emerald-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-layer-group mr-3 text-emerald-500"></i>Types of Narrative Texts</h2>
+                    <span class="lang-id">Jenis-jenis Teks Naratif</span>
+                </div>
+                <div class="bilingual-text mt-3">
+                    <p>
+                        <span class="lang-en">There are many types of narrative texts, each with its own characteristics. Here are some popular ones:</span>
+                        <span class="lang-id">Ada banyak jenis teks naratif, masing-masing dengan ciri khasnya. Berikut beberapa yang populer:</span>
+                    </p>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                    <div class="type-card bg-emerald-50 p-6 rounded-lg shadow-md bilingual-text">
+                        <h3 class="text-xl font-semibold text-emerald-700 mb-2 flex items-center font-poppins lang-en"><i class="fas fa-paw mr-2 text-emerald-500"></i>Fable</h3><em class="lang-id text-sm">(Fabel)</em>
+                        <p class="text-sm mt-1">
+                            <span class="lang-en">Stories whose characters are animals that behave like humans, containing a moral lesson. Example: <em>The Tortoise and the Hare</em>.</span>
+                            <span class="lang-id">Cerita yang tokohnya adalah binatang yang berperilaku seperti manusia, mengandung pesan moral. Contoh: <em>Kura-kura dan Kelinci</em>.</span>
+                        </p>
+                    </div>
+                    <div class="type-card bg-emerald-50 p-6 rounded-lg shadow-md bilingual-text">
+                        <h3 class="text-xl font-semibold text-emerald-700 mb-2 flex items-center font-poppins lang-en"><i class="fas fa-hat-wizard mr-2 text-emerald-500"></i>Fairy Tale</h3><em class="lang-id text-sm">(Dongeng)</em>
+                        <p class="text-sm mt-1">
+                            <span class="lang-en">Imaginative stories often involving magic, fairies, princes, princesses, and other magical creatures. Example: <em>Cinderella, Snow White</em>.</span>
+                            <span class="lang-id">Cerita khayalan yang sering melibatkan unsur sihir, peri, pangeran, putri, dan makhluk ajaib lainnya. Contoh: <em>Cinderella, Putri Salju</em>.</span>
+                        </p>
+                    </div>
+                    <div class="type-card bg-emerald-50 p-6 rounded-lg shadow-md bilingual-text">
+                        <h3 class="text-xl font-semibold text-emerald-700 mb-2 flex items-center font-poppins lang-en"><i class="fas fa-landmark mr-2 text-emerald-500"></i>Legend</h3><em class="lang-id text-sm">(Legenda)</em>
+                        <p class="text-sm mt-1">
+                            <span class="lang-en">Folk stories believed to have actually happened or related to historical figures/places, but whose truth is difficult to prove. Example: <em>The Legend of Tangkuban Parahu, Malin Kundang</em>.</span>
+                            <span class="lang-id">Cerita rakyat yang dianggap pernah terjadi atau berhubungan dengan tokoh sejarah/tempat tertentu, namun kebenarannya sulit dibuktikan. Contoh: <em>Legenda Tangkuban Parahu, Malin Kundang</em>.</span>
+                        </p>
+                    </div>
+                    <div class="type-card bg-emerald-50 p-6 rounded-lg shadow-md bilingual-text">
+                        <h3 class="text-xl font-semibold text-emerald-700 mb-2 flex items-center font-poppins lang-en"><i class="fas fa-gopuram mr-2 text-emerald-500"></i>Myth</h3><em class="lang-id text-sm">(Mitos)</em>
+                        <p class="text-sm mt-1">
+                            <span class="lang-en">Traditional stories that explain the origin of the universe, gods/goddesses, or natural phenomena, often considered sacred by certain societies. Example: <em>The Story of Hercules, Dewi Sri</em>.</span>
+                            <span class="lang-id">Cerita tradisional yang menjelaskan asal-usul alam semesta, dewa-dewi, atau fenomena alam, sering dianggap suci oleh masyarakat tertentu. Contoh: <em>Kisah Hercules, Dewi Sri</em>.</span>
+                        </p>
+                    </div>
+                    <div class="type-card bg-emerald-50 p-6 rounded-lg shadow-md bilingual-text">
+                        <h3 class="text-xl font-semibold text-emerald-700 mb-2 flex items-center font-poppins lang-en"><i class="fas fa-users mr-2 text-emerald-500"></i>Folktale</h3><em class="lang-id text-sm">(Cerita Rakyat)</em>
+                        <p class="text-sm mt-1">
+                            <span class="lang-en">Stories passed down orally from generation to generation within a society, reflecting local culture and values. Example: <em>Bawang Merah Bawang Putih, Timun Mas</em>.</span>
+                            <span class="lang-id">Cerita yang diturunkan secara lisan dari generasi ke generasi dalam suatu masyarakat, mencerminkan budaya dan nilai-nilai setempat. Contoh: <em>Bawang Merah Bawang Putih, Timun Mas</em>.</span>
+                        </p>
+                    </div>
+                     <div class="type-card bg-emerald-50 p-6 rounded-lg shadow-md bilingual-text">
+                        <h3 class="text-xl font-semibold text-emerald-700 mb-2 flex items-center font-poppins lang-en"><i class="fas fa-ghost mr-2 text-emerald-500"></i>Mystery/Horror Story</h3><em class="lang-id text-sm">(Cerita Misteri/Horor)</em>
+                        <p class="text-sm mt-1">
+                            <span class="lang-en">Stories aimed at creating suspense, tension, or fear in the reader.</span>
+                            <span class="lang-id">Cerita yang bertujuan untuk menimbulkan rasa penasaran, tegang, atau takut pada pembaca.</span>
+                        </p>
+                    </div>
+                </div>
+            </section>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-emerald-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-file-signature mr-3 text-emerald-500"></i>Example Text & Analysis</h2>
+                    <span class="lang-id">Contoh Teks & Analisisnya</span>
+                </div>
+                <h3 class="text-xl font-semibold text-slate-700 mb-3 font-poppins mt-3">Text Title: The Ant and the Dove</h3>
+                <div class="bg-slate-100 p-6 rounded-lg prose max-w-none text-slate-700 leading-relaxed mb-6 shadow-inner">
+                    <p class="font-semibold text-emerald-700">[Orientation]</p>
+                    <p>One hot day, an ant was searching for some water. After walking around for some time, she came to a spring. To reach the spring, she had to climb up a blade of grass. While making her way up, she slipped and fell into the water.</p>
+                    
+                    <p class="font-semibold text-emerald-700 mt-4">[Complication]</p>
+                    <p>She could have drowned if a dove up a nearby tree had not seen her. Seeing that the ant was in trouble, the dove quickly plucked off a leaf and dropped it into the water near the struggling ant. The ant moved towards the leaf and climbed up onto it. Soon, the leaf drifted to dry ground, and the ant jumped out. She was safe at last.</p>
+                    <p>Just at that time, a hunter nearby was throwing out his net towards the dove, hoping to trap it.</p>
+    
+                    <p class="font-semibold text-emerald-700 mt-4">[Resolution]</p>
+                    <p>Guessing what he was about to do, the ant quickly bit him on the heel. Feeling the pain, the hunter dropped his net. The dove was quick to fly away to safety.</p>
+    
+                    <p class="font-semibold text-emerald-700 mt-4">[Coda/Moral Lesson]</p>
+                    <p>One good turn deserves another.</p>
+                </div>
+                
+                <h3 class="text-xl font-semibold text-slate-700 mt-6 mb-3 font-poppins">Text Analysis: <em class="text-sm text-slate-500">(Analisis Teks):</em></h3>
+                <ul class="list-none space-y-3 text-slate-600">
+                    <li class="bilingual-list-item">
+                        <div>
+                            <strong class="text-emerald-600 lang-en">Purpose of the Text:</strong><em class="lang-id text-sm">(Tujuan Teks):</em><br>
+                            <span class="lang-en">To entertain and teach a moral lesson about the importance of helping each other.</span>
+                            <span class="lang-id">Menghibur dan mengajarkan pesan moral tentang pentingnya saling menolong.</span>
+                        </div>
+                    </li>
+                    <li class="bilingual-list-item">
+                        <div>
+                            <strong class="text-emerald-600 lang-en">Type of Text:</strong><em class="lang-id text-sm">(Jenis Teks):</em><br>
+                            <span class="lang-en">Fable, as its main characters are animals (ant and dove) behaving like humans, and the story contains a moral lesson.</span>
+                            <span class="lang-id">Fabel (Fable), karena tokoh utamanya adalah hewan (semut dan merpati) yang memiliki sifat seperti manusia dan cerita mengandung pesan moral.</span>
+                        </div>
+                    </li>
+                    <li class="bilingual-list-item">
+                        <div>
+                           <strong class="text-emerald-600 lang-en">Generic Structure:</strong><em class="lang-id text-sm">(Struktur Umum):</em>
+                        </div>
+                        <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
+                            <li class="bilingual-list-item"><div><span class="lang-en"><strong>Orientation:</strong> Introduces a thirsty ant and a spring.</span><span class="lang-id"><strong>Orientasi:</strong> Memperkenalkan semut yang kehausan dan sebuah mata air.</span></div></li>
+                            <li class="bilingual-list-item"><div><span class="lang-en"><strong>Complication:</strong> The ant falls into the water and is about to drown. The dove helps her. Then, a hunter is about to trap the dove.</span><span class="lang-id"><strong>Komplikasi:</strong> Semut jatuh ke air dan hampir tenggelam. Merpati menolongnya. Kemudian, seorang pemburu akan menangkap merpati.</span></div></li>
+                            <li class="bilingual-list-item"><div><span class="lang-en"><strong>Resolution:</strong> The ant bites the hunter's heel, saving the dove.</span><span class="lang-id"><strong>Resolusi:</strong> Semut menggigit tumit pemburu, menyelamatkan merpati.</span></div></li>
+                            <li class="bilingual-list-item"><div><span class="lang-en"><strong>Coda:</strong> "One good turn deserves another."</span><span class="lang-id"><strong>Koda:</strong> "Satu perbuatan baik pantas dibalas dengan perbuatan baik lainnya."</span></div></li>
+                        </ul>
+                    </li>
+                    <li class="bilingual-list-item">
+                        <div>
+                            <strong class="text-emerald-600 lang-en">Prominent Language Features:</strong><em class="lang-id text-sm">(Fitur Kebahasaan yang Menonjol):</em>
+                        </div>
+                        <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
+                            <li class="bilingual-list-item"><div><span class="lang-en"><strong>Past Tense:</strong> <em>was searching, came, had to climb, slipped, fell, could have drowned, had not seen, plucked, dropped, moved, drifted, jumped, was, bit, dropped, was quick.</em></span><span class="lang-id">Contoh: <em>was searching, came, ...</em></span></div></li>
+                            <li class="bilingual-list-item"><div><span class="lang-en"><strong>Action Verbs:</strong> <em>searching, walking, climb, slipped, fell, drowned, seen, plucked, dropped, moved, drifted, jumped, throwing, trap, bit.</em></span><span class="lang-id">Contoh: <em>searching, walking, ...</em></span></div></li>
+                            <li class="bilingual-list-item"><div><span class="lang-en"><strong>Time Connectives:</strong> <em>One hot day, After, While, Soon, Just at that time.</em></span><span class="lang-id">Contoh: <em>One hot day, After, ...</em></span></div></li>
+                        </ul>
+                    </li>
+                </ul>
+            </section>
+            
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-emerald-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-spell-check mr-3 text-emerald-500"></i>Key Vocabulary from the Example Text</h2>
+                    <span class="lang-id">Kosakata Kunci dari Contoh Teks</span>
+                </div>
+                <div class="grid md:grid-cols-2 gap-x-6 gap-y-3 text-slate-600 mt-3">
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Spring (n.):</strong><span class="lang-id">Mata air.</span></div> <span class="lang-en"><em>A source of water coming up from the ground.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Blade of grass (n. phr.):</strong><span class="lang-id">Helai rumput.</span></div> <span class="lang-en"><em>A single, thin leaf of grass.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Slipped (v.):</strong><span class="lang-id">Terpeleset.</span></div> <span class="lang-en"><em>Lost one's footing and slid unintentionally.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Drowned (v.):</strong><span class="lang-id">Tenggelam (hingga mati).</span></div> <span class="lang-en"><em>Died by being submerged in water and unable to breathe.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Dove (n.):</strong><span class="lang-id">Burung merpati/tekukur.</span></div> <span class="lang-en"><em>A type of bird, often white, symbolizing peace.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Plucked off (v. phr.):</strong><span class="lang-id">Memetik.</span></div> <span class="lang-en"><em>Pulled off (a leaf, flower, etc.).</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Struggling (adj./v-ing):</strong><span class="lang-id">Berjuang, kesulitan.</span></div> <span class="lang-en"><em>Having difficulty, trying hard to do something.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Drifted (v.):</strong><span class="lang-id">Hanyut.</span></div> <span class="lang-en"><em>Was carried slowly by a current of air or water.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Hunter (n.):</strong><span class="lang-id">Pemburu.</span></div> <span class="lang-en"><em>A person who hunts animals.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Net (n.):</strong><span class="lang-id">Jaring.</span></div> <span class="lang-en"><em>A device made of fibers woven in a grid-like structure, used for catching things.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Trap (v.):</strong><span class="lang-id">Menjebak, memerangkap.</span></div> <span class="lang-en"><em>To catch in a trap.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Heel (n.):</strong><span class="lang-id">Tumit.</span></div> <span class="lang-en"><em>The back part of the human foot below the ankle.</em></span></div>
+                    <div class="vocabulary-item bilingual-list-item"><div><strong class="text-emerald-600 lang-en">Deserves (v.):</strong><span class="lang-id">Pantas mendapatkan.</span></div> <span class="lang-en"><em>To be worthy of or entitled to.</em></span></div>
+                </div>
+                 <div class="pro-tip-sky mt-5 bilingual-text">
+                    <p>
+                        <i class="fas fa-lightbulb mr-2"></i><strong class="lang-en">Vocabulary Tip:</strong><em class="lang-id text-sm">(Tips Belajar Kosakata):</em><br>
+                        <span class="lang-en">Try using these new words in your daily conversations or when writing your own short stories!</span>
+                        <span class="lang-id">Coba gunakan kata-kata baru ini dalam percakapan sehari-hari atau saat menulis cerita pendekmu sendiri!</span>
+                    </p>
+                </div>
+            </section>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-emerald-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-history mr-3 text-emerald-500"></i>Focus on: Verb 2 (Simple Past Tense)</h2>
+                    <span class="lang-id">Fokus pada: Verb 2 (Simple Past Tense)</span>
+                </div>
+                <div class="bilingual-text mt-3">
+                    <p>
+                        <span class="lang-en">In Narrative Text, using the <strong>Simple Past Tense (Verb 2)</strong> is crucial for telling stories about past events. Remember, there are two types of verbs:</span>
+                        <span class="lang-id">Dalam Narrative Text, penggunaan <strong>Simple Past Tense (Verb 2)</strong> sangatlah penting untuk menceritakan kejadian yang sudah lampau. Ingat, ada dua jenis kata kerja:</span>
+                    </p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8 mt-4">
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-700 mb-3 font-poppins">Regular Verbs</h3>
+                        <div class="bilingual-text">
+                            <p class="text-sm mb-2">
+                                <span class="lang-en">Formed by adding <strong>-ed</strong> or <strong>-d</strong> to the end of the base verb (V1).</span>
+                                <span class="lang-id">Dibentuk dengan menambahkan <strong>-ed</strong> atau <strong>-d</strong> pada akhir kata kerja dasar (V1).</span>
+                            </p>
+                        </div>
+                        <div class="table-container border border-slate-200 rounded-lg shadow-sm">
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead class="bg-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">V1 (Base)</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">V2 (Past)</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Meaning (Arti)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-slate-200 text-sm text-slate-600">
+                                    <tr><td class="px-4 py-2">walk</td><td class="px-4 py-2">walk<strong>ed</strong></td><td class="px-4 py-2">berjalan</td></tr>
+                                    <tr><td class="px-4 py-2">play</td><td class="px-4 py-2">play<strong>ed</strong></td><td class="px-4 py-2">bermain</td></tr>
+                                    <tr><td class="px-4 py-2">help</td><td class="px-4 py-2">help<strong>ed</strong></td><td class="px-4 py-2">menolong</td></tr>
+                                    <tr><td class="px-4 py-2">love</td><td class="px-4 py-2">love<strong>d</strong></td><td class="px-4 py-2">mencintai</td></tr>
+                                    <tr><td class="px-4 py-2">cry</td><td class="px-4 py-2">cr<strong>ied</strong></td><td class="px-4 py-2">menangis</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-700 mb-3 font-poppins">Irregular Verbs</h3>
+                        <div class="bilingual-text">
+                            <p class="text-sm mb-2">
+                                <span class="lang-en">Their V2 forms change irregularly and need to be memorized.</span>
+                                <span class="lang-id">Bentuk V2-nya berubah secara tidak beraturan dan perlu dihafal.</span>
+                            </p>
+                        </div>
+                         <div class="table-container border border-slate-200 rounded-lg shadow-sm">
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead class="bg-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">V1 (Base)</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">V2 (Past)</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Meaning (Arti)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-slate-200 text-sm text-slate-600">
+                                    <tr><td class="px-4 py-2">go</td><td class="px-4 py-2">went</td><td class="px-4 py-2">pergi</td></tr>
+                                    <tr><td class="px-4 py-2">eat</td><td class="px-4 py-2">ate</td><td class="px-4 py-2">makan</td></tr>
+                                    <tr><td class="px-4 py-2">see</td><td class="px-4 py-2">saw</td><td class="px-4 py-2">melihat</td></tr>
+                                    <tr><td class="px-4 py-2">come</td><td class="px-4 py-2">came</td><td class="px-4 py-2">datang</td></tr>
+                                    <tr><td class="px-4 py-2">find</td><td class="px-4 py-2">found</td><td class="px-4 py-2">menemukan</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="pro-tip-sky mt-6 bilingual-text">
+                    <p>
+                        <i class="fas fa-lightbulb mr-2"></i><strong class="lang-en">Tip for Remembering Irregular Verbs:</strong><em class="lang-id text-sm">(Tips Mengingat Irregular Verbs):</em><br>
+                        <span class="lang-en">Create flashcards, group verbs with similar change patterns, or use English learning apps that provide irregular verb exercises.</span>
+                        <span class="lang-id">Buat kartu kata (flashcards), kelompokkan kata kerja dengan pola perubahan yang mirip, atau gunakan aplikasi belajar bahasa Inggris yang menyediakan latihan irregular verbs.</span>
+                    </p>
+                </div>
+            </section>
+            
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-emerald-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-star mr-3 text-emerald-500"></i>Key Takeaways</h2>
+                    <span class="lang-id">Poin Penting untuk Diingat</span>
+                </div>
+                <ul class="space-y-2 mt-3">
+                    <li class="key-takeaway-item bilingual-list-item"><i class="fas fa-check-circle text-blue-500"></i><div><span class="lang-en">Narrative Text aims to <strong>entertain</strong> and often conveys a <strong>moral message</strong>.</span><span class="lang-id">Narrative Text bertujuan untuk <strong>menghibur</strong> dan seringkali menyampaikan <strong>pesan moral</strong>.</span></div></li>
+                    <li class="key-takeaway-item bilingual-list-item"><i class="fas fa-check-circle text-blue-500"></i><div><span class="lang-en">Its structure is <strong>Orientation, Complication,</strong> and <strong>Resolution</strong> (Coda is optional).</span><span class="lang-id">Strukturnya adalah <strong>Orientation, Complication,</strong> dan <strong>Resolution</strong> (Koda opsional).</span></div></li>
+                    <li class="key-takeaway-item bilingual-list-item"><i class="fas fa-check-circle text-blue-500"></i><div><span class="lang-en">The main language feature is the use of <strong>Past Tense</strong> (Verb 2).</span><span class="lang-id">Ciri kebahasaan utama adalah penggunaan <strong>Past Tense</strong> (Verb 2).</span></div></li>
+                    <li class="key-takeaway-item bilingual-list-item"><i class="fas fa-check-circle text-blue-500"></i><div><span class="lang-en">Pay attention to <strong>time connectives</strong> for a clear storyline.</span><span class="lang-id">Perhatikan penggunaan <strong>kata penghubung waktu</strong> untuk alur cerita yang jelas.</span></div></li>
+                    <li class="key-takeaway-item bilingual-list-item"><i class="fas fa-check-circle text-blue-500"></i><div><span class="lang-en">There are various types of narratives like <strong>fables, legends, fairy tales,</strong> etc.</span><span class="lang-id">Ada berbagai jenis narasi seperti <strong>fabel, legenda, dongeng,</strong> dll.</span></div></li>
+                </ul>
+            </section>
+    
+            <section class="content-section">
+                <div class="bilingual-heading">
+                    <h2 class="text-2xl font-semibold text-emerald-600 mb-1 flex items-center font-poppins lang-en"><i class="fas fa-tasks mr-3 text-emerald-500"></i>Test Your Understanding!</h2>
+                    <span class="lang-id">Uji Pemahamanmu!</span>
+                </div>
+                <div id="quiz-narrative" class="quiz-container space-y-6 mt-5">
+                    <div class="p-6 border border-slate-200 rounded-lg bg-slate-50 shadow-md">
+                        <p class="font-semibold text-slate-700 mb-4 text-lg bilingual-text">
+                            <span class="lang-en">1. The part of a Narrative Text that introduces the characters, time, and place of the story is...</span>
+                            <span class="lang-id">1. Bagian dari Narrative Text yang memperkenalkan tokoh, waktu, dan tempat cerita adalah...</span>
+                        </p>
+                        <div class="space-y-3">
+                            <button onclick="checkNarrativeAnswer(this, true, 'narrative-quiz-feedback-1')" class="quiz-option narrative-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all duration-150"><span class="lang-en">a) Orientation</span><span class="lang-id">a) Orientasi</span></button>
+                            <button onclick="checkNarrativeAnswer(this, false, 'narrative-quiz-feedback-1')" class="quiz-option narrative-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all duration-150"><span class="lang-en">b) Complication</span><span class="lang-id">b) Komplikasi</span></button>
+                            <button onclick="checkNarrativeAnswer(this, false, 'narrative-quiz-feedback-1')" class="quiz-option narrative-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all duration-150"><span class="lang-en">c) Resolution</span><span class="lang-id">c) Resolusi</span></button>
+                            <button onclick="checkNarrativeAnswer(this, false, 'narrative-quiz-feedback-1')" class="quiz-option narrative-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all duration-150"><span class="lang-en">d) Coda</span><span class="lang-id">d) Koda</span></button>
+                        </div>
+                        <div id="narrative-quiz-feedback-1" class="mt-4 p-3 rounded-md text-sm font-medium"></div>
+                    </div>
+                    <div class="p-6 border border-slate-200 rounded-lg bg-slate-50 shadow-md">
+                        <p class="font-semibold text-slate-700 mb-4 text-lg bilingual-text">
+                            <span class="lang-en">2. The most dominant tense used in Narrative Text is...</span>
+                            <span class="lang-id">2. Tense yang paling dominan digunakan dalam Narrative Text adalah...</span>
+                        </p>
+                        <div class="space-y-3">
+                            <button onclick="checkNarrativeAnswer(this, false, 'narrative-quiz-feedback-2')" class="quiz-option narrative-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all duration-150"><span class="lang-en">a) Simple Present Tense</span><span class="lang-id">a) Simple Present Tense</span></button>
+                            <button onclick="checkNarrativeAnswer(this, true, 'narrative-quiz-feedback-2')" class="quiz-option narrative-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all duration-150"><span class="lang-en">b) Simple Past Tense</span><span class="lang-id">b) Simple Past Tense</span></button>
+                            <button onclick="checkNarrativeAnswer(this, false, 'narrative-quiz-feedback-2')" class="quiz-option narrative-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all duration-150"><span class="lang-en">c) Present Continuous Tense</span><span class="lang-id">c) Present Continuous Tense</span></button>
+                            <button onclick="checkNarrativeAnswer(this, false, 'narrative-quiz-feedback-2')" class="quiz-option narrative-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all duration-150"><span class="lang-en">d) Future Tense</span><span class="lang-id">d) Future Tense</span></button>
+                        </div>
+                        <div id="narrative-quiz-feedback-2" class="mt-4 p-3 rounded-md text-sm font-medium"></div>
+                    </div>
+                     <div class="p-6 border border-slate-200 rounded-lg bg-slate-50 shadow-md">
+                        <p class="font-semibold text-slate-700 mb-4 text-lg bilingual-text">
+                            <span class="lang-en">3. A story about "The Mouse Deer and the Crocodile" is an example of what type of narrative text?</span>
+                            <span class="lang-id">3. Cerita "Kancil dan Buaya" termasuk jenis teks naratif apa?</span>
+                        </p>
+                        <div class="space-y-3">
+                            <button onclick="checkNarrativeAnswer(this, false, 'narrative-quiz-feedback-3')" class="quiz-option narrative-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all duration-150"><span class="lang-en">a) Legend</span><span class="lang-id">a) Legenda</span></button>
+                            <button onclick="checkNarrativeAnswer(this, false, 'narrative-quiz-feedback-3')" class="quiz-option narrative-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all duration-150"><span class="lang-en">b) Fairy Tale</span><span class="lang-id">b) Dongeng</span></button>
+                            <button onclick="checkNarrativeAnswer(this, true, 'narrative-quiz-feedback-3')" class="quiz-option narrative-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all duration-150"><span class="lang-en">c) Fable</span><span class="lang-id">c) Fabel</span></button>
+                            <button onclick="checkNarrativeAnswer(this, false, 'narrative-quiz-feedback-3')" class="quiz-option narrative-hover block w-full text-left p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all duration-150"><span class="lang-en">d) Myth</span><span class="lang-id">d) Mitos</span></button>
+                        </div>
+                        <div id="narrative-quiz-feedback-3" class="mt-4 p-3 rounded-md text-sm font-medium"></div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-800 text-slate-300 py-12 mt-16">
+        <div class="container mx-auto px-6 text-center">
+            <p class="font-poppins">&copy; <span id="currentYearSPA"></span> EngMastery 10. Designed for Interactive Student Learning.</p>
+        </div>
+    </footer>
+
+    <div id="infoModal" class="modal fixed inset-0 z-[100] bg-black bg-opacity-60 flex items-center justify-center p-4">
+        <div class="modal-content bg-white p-6 sm:p-8 rounded-lg shadow-xl w-full max-w-xl max-h-[90vh] overflow-y-auto"> <div class="flex justify-between items-center mb-6">
+                <h2 id="modalTitle" class="text-2xl font-semibold text-slate-800 font-poppins"></h2>
+                <button class="close-button text-slate-400 hover:text-slate-600 text-3xl" onclick="closeModal('infoModal')">&times;</button>
+            </div>
+            <div id="modalBody" class="modal-body-bilingual text-slate-600 leading-relaxed prose max-w-none prose-indigo"></div>
+        </div>
+    </div>
+    
+    <div id="modal-thesis-analytical" class="hidden">
+        <div class="bilingual-text">
+            <p class="font-semibold lang-en">Issue:</p><em class="lang-id text-sm">(Isu):</em>
+            <p><span class="lang-en">Smartphone use among teenagers.</span><span class="lang-id">Penggunaan smartphone di kalangan remaja.</span></p>
+            <p class="font-semibold lang-en mt-2">Writer's Position:</p><em class="lang-id text-sm">(Posisi Penulis):</em>
+            <p><span class="lang-en">Negative impacts are more dominant.</span><span class="lang-id">Dampak negatifnya lebih dominan.</span></p>
+            <p class="font-semibold lang-en mt-2">Example Thesis Statement:</p><em class="lang-id text-sm">(Contoh Kalimat Tesis):</em>
+            <p><span class="lang-en"><em>The increasing reliance on smartphones among teenagers is a growing concern, and this essay will argue that its negative impacts on academic performance and mental well-being significantly outweigh the perceived benefits.</em></span>
+               <span class="lang-id"><em>Ketergantungan yang meningkat pada smartphone di kalangan remaja merupakan kekhawatiran yang berkembang, dan esai ini akan berargumen bahwa dampak negatifnya terhadap kinerja akademis dan kesejahteraan mental secara signifikan melebihi manfaat yang dirasakan.</em></span></p>
+        </div>
+    </div>
+    <div id="modal-arguments-analytical" class="hidden">
+         <div class="bilingual-text">
+            <p class="font-semibold lang-en">Argument 1:</p><em class="lang-id text-sm">(Argumen 1):</em>
+            <p><strong class="lang-en">Main Point:</strong><em class="lang-id text-sm">(Poin Utama):</em><br>
+                <span class="lang-en"><em>Firstly, smartphones can be a major distraction from studies.</em></span>
+                <span class="lang-id"><em>Pertama, smartphone dapat menjadi pengalih perhatian utama dari pelajaran.</em></span></p>
+            <p><strong class="lang-en">Elaboration:</strong><em class="lang-id text-sm">(Elaborasi):</em><br>
+                <span class="lang-en"><em>Teenagers might spend hours on social media or games instead of focusing on homework or revision, leading to a decline in academic performance.</em></span>
+                <span class="lang-id"><em>Remaja mungkin menghabiskan berjam-jam di media sosial atau game daripada fokus pada pekerjaan rumah atau revisi, yang menyebabkan penurunan kinerja akademis.</em></span></p>
+            <hr class="my-3">
+            <p class="font-semibold lang-en">Argument 2:</p><em class="lang-id text-sm">(Argumen 2):</em>
+            <p><strong class="lang-en">Main Point:</strong><em class="lang-id text-sm">(Poin Utama):</em><br>
+                <span class="lang-en"><em>Secondly, the overuse of smartphones is linked to mental health issues.</em></span>
+                <span class="lang-id"><em>Kedua, penggunaan smartphone yang berlebihan terkait dengan masalah kesehatan mental.</em></span></p>
+            <p><strong class="lang-en">Elaboration:</strong><em class="lang-id text-sm">(Elaborasi):</em><br>
+                <span class="lang-en"><em>Constant connectivity and social comparison can contribute to anxiety, depression, and poor sleep patterns among young users.</em></span>
+                <span class="lang-id"><em>Konektivitas terus-menerus dan perbandingan sosial dapat berkontribusi pada kecemasan, depresi, dan pola tidur yang buruk di kalangan pengguna muda.</em></span></p>
+        </div>
+    </div>
+    <div id="modal-reiteration-analytical" class="hidden">
+        <div class="bilingual-text">
+            <p class="font-semibold lang-en">Restatement of Thesis:</p><em class="lang-id text-sm">(Penegasan Ulang Tesis):</em>
+            <p><span class="lang-en"><em>In conclusion, considering the significant distractions from academic responsibilities and the potential harm to mental health, it is evident that the negative consequences of excessive smartphone use among teenagers are more substantial than their benefits.</em></span>
+               <span class="lang-id"><em>Kesimpulannya, dengan mempertimbangkan gangguan signifikan dari tanggung jawab akademis dan potensi bahaya terhadap kesehatan mental, terbukti bahwa konsekuensi negatif dari penggunaan smartphone yang berlebihan di kalangan remaja lebih besar daripada manfaatnya.</em></span></p>
+            <p class="font-semibold lang-en mt-2">Final Statement (optional):</p><em class="lang-id text-sm">(Pernyataan Akhir (opsional)):</em>
+            <p><span class="lang-en"><em>Therefore, proactive measures by parents and schools are crucial to mitigate these risks.</em></span>
+               <span class="lang-id"><em>Oleh karena itu, tindakan proaktif oleh orang tua dan sekolah sangat penting untuk mengurangi risiko ini.</em></span></p>
+        </div>
+    </div>
+
+
+<script>
+    // --- Page Navigation ---
+    const pageSections = document.querySelectorAll('.page-section');
+    const navTriggers = document.querySelectorAll('.nav-trigger');
+    const navLinks = document.querySelectorAll('.nav-link'); 
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+
+    function showPage(pageId) {
+        pageSections.forEach(section => {
+            section.classList.remove('active');
+            section.style.display = 'none'; 
+        });
+        const activePage = document.getElementById('page-' + pageId);
+        if (activePage) {
+            activePage.classList.add('active');
+            activePage.style.display = 'block'; 
+        }
+        updateActiveNavLinks(pageId);
+        window.scrollTo(0, 0); 
+    }
+
+    function updateActiveNavLinks(activePageId) {
+        navLinks.forEach(link => {
+            if (link.dataset.page === activePageId) {
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+    }
+
+    navTriggers.forEach(trigger => {
+        trigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            const pageId = trigger.dataset.page;
+            showPage(pageId);
+            if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+                const icon = mobileMenuButton.querySelector('i');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+    });
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        showPage('home'); 
+        document.getElementById('currentYearSPA').textContent = new Date().getFullYear();
+        
+        if (document.querySelector('.accordion-button')) {
+            setupAccordions();
+        }
+
+        if (mobileMenuButton && mobileMenu) {
+            mobileMenuButton.addEventListener('click', () => {
+                const isHidden = mobileMenu.classList.contains('hidden');
+                mobileMenu.classList.toggle('hidden', !isHidden);
+                const icon = mobileMenuButton.querySelector('i');
+                if (isHidden) { 
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else { 
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+        }
+    });
+
+    function openModal(modalId, title, contentHTML) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        document.getElementById('modalTitle').innerHTML = title; // Title can be bilingual here if needed
+        document.getElementById('modalBody').innerHTML = contentHTML; // Content is pre-formatted HTML
+        modal.style.display = "flex";
+        document.body.style.overflow = 'hidden'; 
+    }
+
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        modal.style.display = "none";
+        document.body.style.overflow = 'auto'; 
+    }
+
+    window.addEventListener('click', function(event) {
+        const modal = document.getElementById('infoModal');
+        if (modal && event.target == modal) {
+            closeModal('infoModal');
+        }
+    });
+    window.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const modal = document.getElementById('infoModal');
+            if (modal && modal.style.display === "flex") {
+                 closeModal('infoModal');
+            }
+        }
+    });
+
+    function setupAccordions() {
+        const accordionButtons = document.querySelectorAll('.accordion-button');
+        accordionButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const content = button.nextElementSibling;
+                const icon = button.querySelector('.accordion-icon i');
+                content.classList.toggle('open');
+
+                if (content.classList.contains('open')) {
+                    content.style.maxHeight = content.scrollHeight + "px";
+                    if(icon) {
+                        icon.classList.remove('fa-plus-circle');
+                        icon.classList.add('fa-minus-circle');
+                    }
+                } else {
+                    content.style.maxHeight = null;
+                     if(icon) {
+                        icon.classList.remove('fa-minus-circle');
+                        icon.classList.add('fa-plus-circle');
+                    }
+                }
+            });
+        });
+    }
+
+    let analyticalQuizAttempted = {}; 
+    let narrativeQuizAttempted = {};
+
+    function checkAnswerAnalytical(button, isCorrect, feedbackId) {
+        if (analyticalQuizAttempted[feedbackId]) return; 
+
+        const feedbackEl = document.getElementById(feedbackId);
+        const parentQuestion = button.closest('.p-6');
+        const options = parentQuestion.querySelectorAll('.quiz-option');
+
+        options.forEach(opt => {
+            opt.disabled = true; 
+            opt.classList.remove('analytical-hover', 'hover:transform', 'hover:-translate-y-0.5'); 
+        });
+
+        if (isCorrect) {
+            button.classList.remove('border-slate-300');
+            button.classList.add('bg-green-100', 'text-green-700', 'border-green-500', 'font-semibold');
+            feedbackEl.innerHTML = "<div class='bilingual-text'><span class='lang-en'><i class='fas fa-check-circle mr-2'></i> Correct Answer! Well done!</span><span class='lang-id'><i class='fas fa-check-circle mr-2'></i> Jawaban Benar! Bagus sekali!</span></div>";
+            feedbackEl.className = 'mt-4 p-3 rounded-md text-sm font-medium bg-green-50 text-green-600 border border-green-200';
+        } else {
+            button.classList.remove('border-slate-300');
+            button.classList.add('bg-red-100', 'text-red-700', 'border-red-500', 'font-semibold');
+            feedbackEl.innerHTML = "<div class='bilingual-text'><span class='lang-en'><i class='fas fa-times-circle mr-2'></i> Incorrect Answer. Please review the material.</span><span class='lang-id'><i class='fas fa-times-circle mr-2'></i> Jawaban Kurang Tepat. Coba periksa kembali materinya.</span></div>";
+            feedbackEl.className = 'mt-4 p-3 rounded-md text-sm font-medium bg-red-50 text-red-600 border border-red-200';
+            
+            options.forEach(opt => {
+                if (opt.getAttribute('onclick').includes('true')) { // Check the original onclick for correctness
+                     setTimeout(() => { 
+                        opt.classList.remove('border-slate-300');
+                        opt.classList.add('bg-green-100', 'text-green-700', 'border-green-500', 'font-semibold');
+                     }, 300); 
+                }
+            });
+        }
+        analyticalQuizAttempted[feedbackId] = true; 
+    }
+
+    function checkNarrativeAnswer(button, isCorrect, feedbackId) {
+        if (narrativeQuizAttempted[feedbackId]) return;
+
+        const feedbackEl = document.getElementById(feedbackId);
+        const parentQuestion = button.closest('.p-6');
+        const options = parentQuestion.querySelectorAll('.quiz-option');
+
+        options.forEach(opt => {
+            opt.disabled = true;
+            opt.classList.remove('narrative-hover', 'hover:transform', 'hover:-translate-y-0.5');
+        });
+
+        if (isCorrect) {
+            button.classList.remove('border-slate-300');
+            button.classList.add('bg-green-100', 'text-green-700', 'border-green-500', 'font-semibold');
+            feedbackEl.innerHTML = "<div class='bilingual-text'><span class='lang-en'><i class='fas fa-check-circle mr-2'></i> Correct Answer! Awesome!</span><span class='lang-id'><i class='fas fa-check-circle mr-2'></i> Jawaban Tepat! Kamu Hebat!</span></div>";
+            feedbackEl.className = 'mt-4 p-3 rounded-md text-sm font-medium bg-green-50 text-green-600 border border-green-200';
+        } else {
+            button.classList.remove('border-slate-300');
+            button.classList.add('bg-red-100', 'text-red-700', 'border-red-500', 'font-semibold');
+            feedbackEl.innerHTML = "<div class='bilingual-text'><span class='lang-en'><i class='fas fa-times-circle mr-2'></i> Oops, Incorrect. Let's review the material!</span><span class='lang-id'><i class='fas fa-times-circle mr-2'></i> Ups, Kurang Tepat. Yuk, pelajari lagi materinya!</span></div>";
+            feedbackEl.className = 'mt-4 p-3 rounded-md text-sm font-medium bg-red-50 text-red-600 border border-red-200';
+            
+            options.forEach(opt => {
+                if (opt.getAttribute('onclick').includes('true')) {
+                     setTimeout(() => {
+                        opt.classList.remove('border-slate-300');
+                        opt.classList.add('bg-green-100', 'text-green-700', 'border-green-500', 'font-semibold');
+                     }, 300);
+                }
+            });
+        }
+        narrativeQuizAttempted[feedbackId] = true;
+    }
+
+</script>
+</body>
+</html>
